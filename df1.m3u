@@ -982,6 +982,12 @@ http://127.0.0.1:8081/cctvnewsweb.php?id=cctv17&q=lg
 http://127.0.0.1:8081/cctvnewsweb.php?id=cctv4k&q=lg 
 
 
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.manifest_type=mpd
+#KODIPROP:inputstream.adaptive.license_type=com.widevine.alpha
+#KODIPROP:inputstream.adaptive.license_key=http://127.0.0.1:8081/abcaumpdkey.php?id=NS1413V001S00
+#EXTINF:-1  group-title="telus测试", ABC news
+https://abc-iview-mediapackagestreams-2.akamaized.net/out/v1/64baf190a85c4fdd9f67d5a3c856876d/index.mpd
 
 
 #KODIPROP:inputstream.adaptive.license_type=clearkey
