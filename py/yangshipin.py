@@ -1,31 +1,27 @@
 # -*- coding: utf-8 -*-
 """
-央视频（直播+点播，完整修复版）
-================================
-- 采用 live-ysp.py 的成功逻辑：bkliveinfo 通道 + 4K 高码声明（spvcode 2160p）
-- 直播地址短时缓存 80s（对齐原 PHP 版）
-- 返回 m3u8 播放 URL（不是 m3u8 内容），TVBox 播放器直接拉流
-- 完整加密算法（CKeyManager），与 PHP 版一致
-- 点播分类 / 直播 M3U / 回看（playseek）/ 清晰度切换（#defn）
+央视频直播+点播（完整可运行版，保留 2160p / 4K 高码声明）
+=========================================================
+- 走 bkliveinfo 通道（bkliveinfo.ysp.cctv.cn）
+- ckey 每次随机生成（guid / randFlag / uuid4 全部随机，对齐 PHP 版）
+- spvcode = 2160p 主备双流，hevclv = 33，uhd_flag = 4，spdynamicrange = 7
+  → 服务器按 4K 能力下发高码 m3u8
+- 直播地址缓存 80s，回看/清晰度各走独立缓存
+- 返回 m3u8 URL，TVBox 直接拉流（不代理切片）
+
+注意
+----
+本文件只走 bk 通道（bkliveinfo），不包含原 yangshipin(2).py 的 cast 投屏通道。
+cast 通道（7680×4320 设备注册 + ytpaddr 4K/8K 线路）源码在原始文件 CastHttp 类
+之后被截断，无法在本文件中还原。需要 cast 请把原文补全后再合。
 
 用法
 ----
-点播站（site）：
-    {"key":"yangshipin","name":"央视频","type":3,
-     "api":"./yangshipin_fixed.py","ext":{}}
-
-直播源（live）：
-    {"api":"./yangshipin_fixed.py","ext":{},"name":"央视频"}
-
-清晰度切换：
-    播放列表里默认 fhd；如需 4K 可点播详情里走 id#uhd 后缀
-    （服务端会按 cKey 里声明的 2160p 能力下发高码，fhd 通常已是 4K 源）
-
-回看：
-    支持 id@YYYYMMDDHHMMSS-YYYYMMDDHHMMSS 形式
+点播站：{"key":"yangshipin","name":"央视频","type":3,
+         "api":"./yangshipin_fixed.py","ext":{}}
+直播源：{"api":"./yangshipin_fixed.py","ext":{},"name":"央视频"}
 """
 
-import sys
 import os
 import time
 import json
@@ -36,9 +32,8 @@ import hashlib
 import base64
 import ssl
 import urllib.request
-import urllib.parse
 from datetime import datetime
-from urllib.parse import urlparse, urljoin, urlencode
+from urllib.parse import urlencode
 
 # ========== 日志 ==========
 LOG_FILE = '/sdcard/Download/cctv.log'
@@ -51,7 +46,7 @@ def log(msg):
         pass
     print(f'[CCTV] {msg}')
 
-# ========== 导入 BaseSpider ==========
+# ========== BaseSpider ==========
 try:
     from base.spider import Spider as BaseSpider
     log("成功导入 BaseSpider")
@@ -66,7 +61,7 @@ except Exception as e:
         def localProxy(self, params): return []
         def destroy(self): return ""
 
-# ========== 频道数据（完整） ==========
+# ========== 频道数据 ==========
 CHANNELS = {
     'cctv1':     {'name': 'CCTV1',     'cnlid': '2024078201', 'livepid': '600001859', 'defn': 'fhd'},
     'cctv2':     {'name': 'CCTV2',     'cnlid': '2024075401', 'livepid': '600001800', 'defn': 'fhd'},
@@ -89,12 +84,12 @@ CHANNELS = {
     'cctv17':    {'name': 'CCTV17',    'cnlid': '2027249401', 'livepid': '600001810', 'defn': 'fhd'},
     'cctv4k':    {'name': 'CCTV4K',    'cnlid': '2029810301', 'livepid': '600002264', 'defn': 'fhd'},
     'cctv8k':    {'name': 'CCTV8K',    'cnlid': '2026774101', 'livepid': '600156816', 'defn': 'fhd'},
-    'cgtn':      {'name': 'CGTN',              'cnlid': '2024181701', 'livepid': '600014550', 'defn': 'fhd'},
-    'cgtnfy':    {'name': 'CGTN法语频道',      'cnlid': '2024181801', 'livepid': '600084704', 'defn': 'fhd'},
-    'cgtney':    {'name': 'CGTN俄语频道',      'cnlid': '2024181901', 'livepid': '600084758', 'defn': 'fhd'},
-    'cgtnalby':  {'name': 'CGTN阿拉伯语频道',  'cnlid': '2024182001', 'livepid': '600084782', 'defn': 'fhd'},
-    'cgtnxby':   {'name': 'CGTN西班牙语频道',  'cnlid': '2024182101', 'livepid': '600084744', 'defn': 'fhd'},
-    'cgtnwyjl':  {'name': 'CGTN外语纪录频道',  'cnlid': '2024182301', 'livepid': '600084781', 'defn': 'fhd'},
+    'cgtn':      {'name': 'CGTN',             'cnlid': '2024181701', 'livepid': '600014550', 'defn': 'fhd'},
+    'cgtnfy':    {'name': 'CGTN法语频道',     'cnlid': '2024181801', 'livepid': '600084704', 'defn': 'fhd'},
+    'cgtney':    {'name': 'CGTN俄语频道',     'cnlid': '2024181901', 'livepid': '600084758', 'defn': 'fhd'},
+    'cgtnalby':  {'name': 'CGTN阿拉伯语频道', 'cnlid': '2024182001', 'livepid': '600084782', 'defn': 'fhd'},
+    'cgtnxby':   {'name': 'CGTN西班牙语频道', 'cnlid': '2024182101', 'livepid': '600084744', 'defn': 'fhd'},
+    'cgtnwyjl':  {'name': 'CGTN外语纪录频道', 'cnlid': '2024182301', 'livepid': '600084781', 'defn': 'fhd'},
     'cctvfyjc':  {'name': '风云剧场',   'cnlid': '2025637103', 'livepid': '600099658', 'defn': 'shd'},
     'cctvdyjc':  {'name': '第一剧场',   'cnlid': '2026874203', 'livepid': '600099655', 'defn': 'shd'},
     'cctvhjjc':  {'name': '怀旧剧场',   'cnlid': '2026874303', 'livepid': '600099620', 'defn': 'shd'},
@@ -163,9 +158,10 @@ try:
     os.makedirs(CACHE_DIR, 0o755, True)
 except:
     pass
-CACHE_LIVE_TIMEOUT = 80  # 秒
+CACHE_LIVE_TIMEOUT = 80
 
-# ========== 加密类（与 PHP 版完全一致） ==========
+
+# ========== 加密（对齐 PHP 版，每次全部随机） ==========
 class CKeyManager:
     DELTA = 0x9e3779b9
     ROUNDS = 16
@@ -197,9 +193,6 @@ class CKeyManager:
             self.guid = self.guid.ljust(32, '0')
         return self.guid
 
-    def get_guid(self):
-        return self.guid
-
     @staticmethod
     def calc_signature(buffer_bytes):
         signature = 0
@@ -207,21 +200,10 @@ class CKeyManager:
             signature = (0x83 * signature + b) & 0x7FFFFFFF
         return signature
 
-    def custom_decode(self, text):
-        if not text:
-            return b''
-        text = text.rstrip('=')
-        if len(text) % 4 != 0:
-            text += '=' * (4 - len(text) % 4)
-        trans = str.maketrans(self.customAlphabet[:64], self.standardAlphabet[:64])
-        translated = text.translate(trans)
-        return base64.b64decode(translated)
-
     def custom_encode(self, data):
         encoded = base64.b64encode(data).decode()
         trans = str.maketrans(self.standardAlphabet[:64], self.customAlphabet[:64])
-        translated = encoded.translate(trans)
-        return translated.rstrip('=')
+        return encoded.translate(trans).rstrip('=')
 
     def xor_array(self, byte_array):
         if isinstance(byte_array, bytes):
@@ -258,20 +240,16 @@ class CKeyManager:
         n_pad_len = n_pad_salt_body_zero_len % 8
         if n_pad_len:
             n_pad_len = 8 - n_pad_len
-
         p_out_buf = bytearray()
         src_buf = bytearray(8)
         src_buf[0] = (random.randint(0, 255) & 0xF8) | n_pad_len
         src_i = 1
-
         while n_pad_len:
             src_buf[src_i] = random.randint(0, 255)
             src_i += 1
             n_pad_len -= 1
-
         iv_plain = bytearray(8)
         iv_crypt = bytearray(8)
-
         i = 0
         while i < self.SALT_LEN:
             if src_i < 8:
@@ -289,7 +267,6 @@ class CKeyManager:
                 iv_crypt = bytes(temp_bytes)
                 p_out_buf.extend(temp_bytes)
                 src_i = 0
-
         p_in_buf_index = 0
         while n_in_buf_len:
             if src_i < 8:
@@ -308,7 +285,6 @@ class CKeyManager:
                 iv_crypt = bytes(temp_bytes)
                 p_out_buf.extend(temp_bytes)
                 src_i = 0
-
         i = 0
         while i < self.ZERO_LEN:
             if src_i < 8:
@@ -326,7 +302,6 @@ class CKeyManager:
                 iv_crypt = bytes(temp_bytes)
                 p_out_buf.extend(temp_bytes)
                 src_i = 0
-
         if src_i > 0:
             for j in range(src_i, 8):
                 src_buf[j] = 0
@@ -337,104 +312,31 @@ class CKeyManager:
             for j in range(8):
                 temp_bytes[j] ^= iv_plain[j]
             p_out_buf.extend(temp_bytes)
-
         return bytes(p_out_buf)
 
-    def oi_symmetry_decrypt2(self, p_in_buf, n_in_buf_len, p_key):
-        if n_in_buf_len % 8 != 0 or n_in_buf_len < 16:
-            return None
-        dest_buf = list(self.tea_decrypt_ecb(p_in_buf[:8], p_key))
-        n_pad_len = dest_buf[0] & 0x07
-        i = n_in_buf_len - 1
-        i = i - n_pad_len - self.SALT_LEN - self.ZERO_LEN
-        if i < 0:
-            return None
-        p_out_buf_len = i
-
-        iv_pre_crypt = bytearray(8)
-        iv_cur_crypt = list(p_in_buf[:8])
-        p_in_buf_offset = 8
-        dest_i = 1 + n_pad_len
-
-        salt_count = 1
-        while salt_count <= self.SALT_LEN:
-            if dest_i < 8:
-                dest_i += 1
-                salt_count += 1
-            elif dest_i == 8:
-                iv_pre_crypt = iv_cur_crypt[:]
-                iv_cur_crypt = list(p_in_buf[p_in_buf_offset:p_in_buf_offset+8])
-                for j in range(8):
-                    if p_in_buf_offset + j >= n_in_buf_len:
-                        return None
-                    dest_buf[j] ^= iv_cur_crypt[j]
-                temp_buf = self.tea_decrypt_ecb(bytes(dest_buf), p_key)
-                dest_buf = list(temp_buf)
-                p_in_buf_offset += 8
-                dest_i = 0
-
-        plain_bytes = bytearray()
-        n_plain_len = p_out_buf_len
-        while n_plain_len > 0:
-            if dest_i < 8:
-                plain_bytes.append(dest_buf[dest_i] ^ iv_pre_crypt[dest_i])
-                dest_i += 1
-                n_plain_len -= 1
-            elif dest_i == 8:
-                iv_pre_crypt = iv_cur_crypt[:]
-                iv_cur_crypt = list(p_in_buf[p_in_buf_offset:p_in_buf_offset+8])
-                for j in range(8):
-                    if p_in_buf_offset + j >= n_in_buf_len:
-                        return None
-                    dest_buf[j] ^= iv_cur_crypt[j]
-                temp_buf = self.tea_decrypt_ecb(bytes(dest_buf), p_key)
-                dest_buf = list(temp_buf)
-                p_in_buf_offset += 8
-                dest_i = 0
-        return bytes(plain_bytes)
-
-    def generate_ck_guard_time(self, timestamp, guid, guard_data='-1', package_name='null', process_name='null'):
+    def generate_ck_guard_time(self, timestamp, guid):
         body = struct.pack('>I', timestamp)
-        for part in [self.guard_last_five(guid), self.guard_last_five(package_name),
-                     self.guard_last_five(process_name), guard_data]:
+        for part in [self._tail5(guid), self._tail5('null'), self._tail5('null'), '-1']:
             body += struct.pack('>H', len(part)) + part.encode('utf-8')
         plain = struct.pack('>H', len(body)) + body
         checksum = self.calc_signature(plain)
         encrypted = self.oi_symmetry_encrypt2(plain, len(plain), self.GUARD_TEA_KEY)
         encrypted += struct.pack('>I', checksum)
-        bytes_list = list(encrypted)
-        for i in range(len(bytes_list)):
-            bytes_list[i] ^= self.guardXorKey[i & 7]
-        return binascii.hexlify(bytes(bytes_list)).decode().upper()
+        bl = list(encrypted)
+        for i in range(len(bl)):
+            bl[i] ^= self.guardXorKey[i & 7]
+        return binascii.hexlify(bytes(bl)).decode().upper()
 
     @staticmethod
-    def guard_last_five(value):
+    def _tail5(value):
         s = str(value)
         return s[-5:] if len(s) >= 5 else ''
 
     def encrypt_data_to_ckey(self, data):
-        data_len = len(data)
         checksum = self.calc_signature(data)
-        encrypted = self.oi_symmetry_encrypt2(data, data_len, self.TEA_CKEY)
+        encrypted = self.oi_symmetry_encrypt2(data, len(data), self.TEA_CKEY)
         encrypted += struct.pack('>I', checksum)
-        xor_encrypted = self.xor_array(encrypted)
-        base64_encoded = self.custom_encode(xor_encrypted)
-        return "--01" + base64_encoded
-
-    def decrypt_ckey_to_data(self, ckey):
-        ckey_without_prefix = ckey[4:]
-        base64_decoded = self.custom_decode(ckey_without_prefix)
-        if base64_decoded is None:
-            return None
-        xor_decrypted = self.xor_array(base64_decoded)
-        data_len = len(xor_decrypted) - 4
-        encrypted_data = xor_decrypted[:data_len]
-        checksum_bytes = xor_decrypted[data_len:]
-        checksum = struct.unpack('>I', checksum_bytes)[0]
-        decrypted = self.oi_symmetry_decrypt2(encrypted_data, data_len, self.TEA_CKEY)
-        if decrypted is None:
-            return None
-        return {'data': decrypted, 'checksum': checksum}
+        return "--01" + self.custom_encode(self.xor_array(encrypted))
 
     def build_packet(self, params):
         data = bytearray(binascii.unhexlify('0000004200000004000004d2'))
@@ -446,28 +348,26 @@ class CKeyManager:
             data += struct.pack('>H', len(val)) + val
         data += struct.pack('>I', 1)
         data += struct.pack('>I', 1)
-        uid = "2622783A".encode('utf-8')
+        uid = b"2622783A"
         data += struct.pack('>H', len(uid)) + uid
-        bundleID = "nil".encode('utf-8')
+        bundleID = b"nil"
         data += struct.pack('>H', len(bundleID)) + bundleID
         uuid4 = params['uuid4'].encode('utf-8')
         data += struct.pack('>H', len(uuid4)) + uuid4
         data += struct.pack('>H', len(bundleID)) + bundleID
-        ckeyVersion = "v0.1.000".encode('utf-8')
+        ckeyVersion = b"v0.1.000"
         data += struct.pack('>H', len(ckeyVersion)) + ckeyVersion
-        packageName = "com.cctv.yangshipin.app.iphone".encode('utf-8')
+        packageName = b"com.cctv.yangshipin.app.iphone"
         data += struct.pack('>H', len(packageName)) + packageName
-        platform_str = "4330403".encode('utf-8')
+        platform_str = b"4330403"
         data += struct.pack('>H', len(platform_str)) + platform_str
-        ex_json_bus = "ex_json_bus".encode('utf-8')
+        ex_json_bus = b"ex_json_bus"
         data += struct.pack('>H', len(ex_json_bus)) + ex_json_bus
-        ex_json_vs = "ex_json_vs".encode('utf-8')
+        ex_json_vs = b"ex_json_vs"
         data += struct.pack('>H', len(ex_json_vs)) + ex_json_vs
-        ck_guard_time = params['ck_guard_time'].encode('utf-8')
-        data += struct.pack('>H', len(ck_guard_time)) + ck_guard_time
-
-        body_length = len(data)
-        buffer = struct.pack('>H', body_length) + data
+        guard = params['ck_guard_time'].encode('utf-8')
+        data += struct.pack('>H', len(guard)) + guard
+        buffer = struct.pack('>H', len(data)) + bytes(data)
         signature = self.calc_signature(buffer)
         buffer = buffer[:18] + struct.pack('>I', signature) + buffer[22:]
         return buffer
@@ -476,8 +376,11 @@ class CKeyManager:
         if timestamp is None:
             timestamp = int(time.time())
         randFlag = base64.b64encode(os.urandom(18)).decode()
-        uuid4 = f"{random.getrandbits(16):04x}{random.getrandbits(16):04x}-{random.getrandbits(16):04x}-{random.getrandbits(16):04x}-{random.getrandbits(16):04x}-{random.getrandbits(16):04x}{random.getrandbits(16):04x}{random.getrandbits(16):04x}"
-        ck_guard_time = self.generate_ck_guard_time(timestamp, self.guid)
+        uuid4 = '{:08x}{:04x}-{:04x}-{:04x}-{:04x}-{:04x}{:04x}{:04x}'.format(
+            random.getrandbits(32),
+            random.getrandbits(16), random.getrandbits(16),
+            random.getrandbits(16), random.getrandbits(16),
+            random.getrandbits(16), random.getrandbits(16))
         params = {
             'Platform': 4330403,
             'Timestamp': timestamp,
@@ -487,22 +390,24 @@ class CKeyManager:
             'appVer': 'V8.22.1035.3031',
             'randFlag': randFlag,
             'uuid4': uuid4,
-            'ck_guard_time': ck_guard_time
+            'ck_guard_time': self.generate_ck_guard_time(timestamp, self.guid),
         }
-        buffer = self.build_packet(params)
-        ckey = self.encrypt_data_to_ckey(buffer)
+        ckey = self.encrypt_data_to_ckey(self.build_packet(params))
         return {'ckey': ckey, 'params': params}
 
     def build_live_params(self, cnlid, livepid, defn):
         self.generate_guid()
-        ckey_result = self.generate_ckey(cnlid)
-        ckey = ckey_result['ckey']
-        params = ckey_result['params']
-
-        flowid = f"{random.getrandbits(16):04X}{random.getrandbits(16):04X}-{random.getrandbits(16):04X}-{random.getrandbits(16):04X}-{random.getrandbits(16):04X}-{random.getrandbits(16):04X}{random.getrandbits(16):04X}{random.getrandbits(16):04X}_4330403"
-        # 4K 2160p 主备双流能力声明（对齐 PHP 版 spvcode，服务器据此下发高码）
-        spvcode = "MSgzMDoyMTYwLDYwOjIxNjB8MzA6MjE2MCw2MDoyMTYwKTsyKDMwOjIxNjAsNjA6MjE2MHwzMDoyMTYwLDYwOjIxNjAp"
-
+        r = self.generate_ckey(cnlid)
+        ckey = r['ckey']
+        params = r['params']
+        flowid = '{:04X}{:04X}-{:04X}-{:04X}-{:04X}-{:04X}{:04X}{:04X}_4330403'.format(
+            random.getrandbits(16), random.getrandbits(16),
+            random.getrandbits(16), random.getrandbits(16),
+            random.getrandbits(16),
+            random.getrandbits(16), random.getrandbits(16))
+        # 关键：2160p 主备双流声明 = H(30:2160,60:2160|30:2160,60:2160);2(...)
+        spvcode = ("MSgzMDoyMTYwLDYwOjIxNjB8MzA6MjE2MCw2MDoyMTYwKTsy"
+                   "KDMwOjIxNjAsNjA6MjE2MHwzMDoyMTYwLDYwOjIxNjAp")
         return {
             "atime": "120",
             "livepid": livepid,
@@ -515,7 +420,7 @@ class CKeyManager:
             "device": "iPhone",
             "encryptVer": "4.2",
             "getpreviewinfo": "0",
-            "hevclv": "33",
+            "hevclv": "33",              # 4K HEVC
             "lang": "zh-Hans_JP",
             "livequeue": "0",
             "logintype": "1",
@@ -528,22 +433,22 @@ class CKeyManager:
             "spaudio": "1",
             "spdemuxer": "6",
             "spdrm": "2",
-            "spdynamicrange": "7",
+            "spdynamicrange": "7",       # HDR
             "spflv": "1",
             "spflvaudio": "1",
             "sphdrfps": "60",
             "sphttps": "0",
-            "spvcode": spvcode,
+            "spvcode": spvcode,          # 2160p 主备
             "spvideo": "4",
             "stream": "1",
             "system": "1",
             "sysver": "ios18.2.1",
-            "uhd_flag": "4",
+            "uhd_flag": "4",             # 4K 开关
             "cKey": ckey,
             "guid": self.guid,
             "fntick": str(params['Timestamp']),
             "flowid": flowid,
-            "playbacktime": "0"
+            "playbacktime": "0",
         }
 
     def build_playback_params(self, cnlid, livepid, defn, playback_timestamp):
@@ -551,7 +456,8 @@ class CKeyManager:
         params['playbacktime'] = str(playback_timestamp)
         return params
 
-# ========== Spider 类 ==========
+
+# ========== Spider ==========
 class Spider(BaseSpider):
     def __init__(self):
         log("Spider 实例化成功")
@@ -562,7 +468,6 @@ class Spider(BaseSpider):
     def init(self, extend):
         log(f"init 被调用，extend={extend}")
 
-    # ---------- 网络请求（优先 self.fetch） ----------
     def _http_get(self, url, headers=None, timeout=15):
         if headers is None:
             headers = {}
@@ -586,59 +491,44 @@ class Spider(BaseSpider):
             log(f"urllib 请求失败: {e}")
             return None
 
-    # ---------- 获取播放地址 ----------
     def _get_play_url(self, ch, playseek=None):
-        """
-        获取播放地址，直播时缓存（80秒），回看不缓存
-        返回播放 URL（M3U8 地址），供 TVBox 播放器直接请求
-        """
         is_live = (playseek is None or playseek == '')
-        # 回看 + 清晰度作为缓存 key 的维度，避免不同清晰度/回看时间互相顶掉
-        cache_key = f"{ch['cnlid']}|{ch.get('defn','fhd')}|{playseek or ''}"
-        cache_file = os.path.join(CACHE_DIR, hashlib.md5(cache_key.encode()).hexdigest() + '.cache')
+        key = f"{ch['cnlid']}|{ch.get('defn','fhd')}|{playseek or ''}"
+        cache_file = os.path.join(CACHE_DIR, hashlib.md5(key.encode()).hexdigest() + '.cache')
 
-        if is_live:
-            if os.path.exists(cache_file):
-                try:
-                    with open(cache_file, 'r') as f:
-                        data = json.load(f)
-                        if time.time() - data['time'] <= CACHE_LIVE_TIMEOUT:
-                            log(f"缓存命中: {ch['name']}")
-                            return data['url']
-                except:
-                    pass
-            log(f"缓存未命中或过期: {ch['name']}")
+        if is_live and os.path.exists(cache_file):
+            try:
+                with open(cache_file, 'r') as f:
+                    d = json.load(f)
+                    if time.time() - d['time'] <= CACHE_LIVE_TIMEOUT:
+                        log(f"缓存命中: {ch['name']}")
+                        return d['url']
+            except:
+                pass
 
         manager = CKeyManager()
         if is_live:
             params = manager.build_live_params(ch['cnlid'], ch['livepid'], ch.get('defn', 'fhd'))
         else:
             try:
-                parts = playseek.split('-')
-                if len(parts) < 1:
-                    log(f"回看参数错误: {playseek}")
-                    return None
-                start_dt = datetime.strptime(parts[0], '%Y%m%d%H%M%S')
-                timestamp = int(start_dt.timestamp())
+                start_str = playseek.split('-')[0]
+                ts = int(datetime.strptime(start_str, '%Y%m%d%H%M%S').timestamp())
                 params = manager.build_playback_params(
-                    ch['cnlid'], ch['livepid'], ch.get('defn', 'fhd'), timestamp)
+                    ch['cnlid'], ch['livepid'], ch.get('defn', 'fhd'), ts)
             except Exception as e:
                 log(f"回看时间解析失败: {e}")
                 return None
 
         url = "https://bkliveinfo.ysp.cctv.cn?" + urlencode(params)
-        headers = {
-            'User-Agent': 'qqlive',
-            'Accept': 'application/json',
-        }
+        headers = {'User-Agent': 'qqlive', 'Accept': 'application/json'}
         text = self._http_get(url, headers, timeout=15)
         if not text:
-            log("获取接口返回空")
+            log("bkliveinfo 返回空")
             return None
         try:
-            data = json.loads(text)
-            if int(data.get('iretcode', -1)) == 0:
-                playurl = data.get('playurl')
+            d = json.loads(text)
+            if int(d.get('iretcode', -1)) == 0:
+                playurl = d.get('playurl')
                 if playurl:
                     log(f"获取播放地址成功: {ch['name']} ({ch.get('defn','fhd')})")
                     if is_live:
@@ -648,20 +538,16 @@ class Spider(BaseSpider):
                         except:
                             pass
                     return playurl
-            else:
-                log(f"接口错误: iretcode={data.get('iretcode')}, errinfo={data.get('errinfo')}")
+            log(f"接口错误: iretcode={d.get('iretcode')}, errinfo={d.get('errinfo')}")
         except Exception as e:
-            log(f"解析响应失败: {e}")
+            log(f"响应解析失败: {e}")
         return None
 
-    # ========== 点播接口 ==========
     def homeContent(self, filter):
-        log("homeContent 被调用")
         classes = [{'type_id': g, 'type_name': g} for g in CHANNEL_GROUPS.keys()]
         return {'class': classes}
 
     def categoryContent(self, tid, pg, filter, extend):
-        log(f"categoryContent: tid={tid}, pg={pg}")
         pg = int(pg) if pg else 1
         size = 50
         ids = CHANNEL_GROUPS.get(tid, [])
@@ -676,44 +562,33 @@ class Spider(BaseSpider):
                     'vod_id': pid,
                     'vod_name': ch['name'],
                     'vod_pic': '',
-                    'vod_remarks': '直播' if ch.get('defn') == 'fhd' else '付费'
+                    'vod_remarks': '直播'
                 })
         return {
-            'list': videos,
-            'page': pg,
+            'list': videos, 'page': pg,
             'pagecount': (total + size - 1) // size,
-            'limit': size,
-            'total': total
+            'limit': size, 'total': total
         }
 
     def detailContent(self, ids):
         pid = ids[0] if ids else ''
-        # 兼容 id@playseek 与 id#defn
-        base_pid = pid.split('@')[0].split('#')[0]
+        base_pid = str(pid).split('@')[0].split('#')[0]
         ch = CHANNELS.get(base_pid)
-        if ch:
-            play_from = ['央视频']
-            # 双清晰度切换（fhd / uhd）
-            play_url_fhd = f"标清/高清$ {base_pid}".replace('$ ', '$')
-            play_url_uhd = f"4K 高码$ {base_pid}#uhd".replace('$ ', '$')
-            play_url = play_url_fhd + '#' + play_url_uhd
-            return {
-                'list': [{
-                    'vod_id': base_pid,
-                    'vod_name': ch['name'],
-                    'vod_pic': '',
-                    'vod_remarks': '直播',
-                    'vod_content': '央视频直播（4K 高码 cKey 声明）',
-                    'vod_play_from': '$$$'.join(play_from),
-                    'vod_play_url': play_url
-                }]
-            }
-        return {'list': []}
+        if not ch:
+            return {'list': []}
+        return {
+            'list': [{
+                'vod_id': base_pid,
+                'vod_name': ch['name'],
+                'vod_pic': '',
+                'vod_remarks': '直播',
+                'vod_content': '央视频直播（2160p 高码声明）',
+                'vod_play_from': '央视频',
+                'vod_play_url': f'播放${base_pid}',
+            }]
+        }
 
     def playerContent(self, flag, id, vipFlags):
-        log(f"playerContent: flag={flag}, id={id}")
-
-        # 解析 id：pid 或 pid@playseek 或 pid#defn
         raw = str(id).strip()
         playseek = None
         if '@' in raw:
@@ -721,34 +596,27 @@ class Spider(BaseSpider):
         defn = None
         if '#' in raw:
             raw, defn = raw.split('#', 1)
-
         ch = CHANNELS.get(raw)
         if not ch:
             log(f"频道不存在: {raw}")
             return {'url': '', 'parse': 0, 'jx': 0}
-
         ch = dict(ch)
         if defn:
             ch['defn'] = defn
-
         play_url = self._get_play_url(ch, playseek=playseek)
         if play_url:
             log(f"返回播放 URL: {play_url[:80]}...")
             return {
-                'parse': 0,
-                'jx': 0,
-                'url': play_url,
+                'parse': 0, 'jx': 0, 'url': play_url,
                 'header': {
                     'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15',
-                    'Referer': 'https://ysp.cctv.cn/'
+                    'Referer': 'https://ysp.cctv.cn/',
                 }
             }
         log("获取播放 URL 失败")
         return {'url': '', 'parse': 0, 'jx': 0}
 
-    # ========== 直播模式 ==========
     def liveContent(self, url):
-        log("liveContent 被调用")
         try:
             lines = ['#EXTM3U']
             base_proxy = self.getProxyUrl()
@@ -775,13 +643,9 @@ class Spider(BaseSpider):
         log("Spider 销毁")
         pass
 
-# ========== 测试 ==========
+
 if __name__ == '__main__':
-    print("测试央视频稳定版（返回 URL，4K 高码）")
     spider = Spider()
     print("分类:", spider.homeContent(False))
-    # 直接验证一个频道拿地址（默认 fhd，服务端按 2160p 声明下发高码）
-    ch = CHANNELS['cctv1']
-    url = spider._get_play_url(ch)
-    print("CCTV1 播放地址:", (url or '')[:120])
+    print("CCTV1 地址:", (spider._get_play_url(CHANNELS['cctv1']) or '')[:120])
     spider.destroy()
