@@ -123,7 +123,7 @@ http://127.0.0.1:8081/douyin.php?id=662843050230
 #EXTINF:-1   tvg-id=""   tvg-name=""    tvg-logo=""    group-title="中文新聞",cctv6
 http://127.0.0.1:8081/douyin.php?id=232551178364
 
-#EXTINF:-1   tvg-id=""   tvg-name=""    tvg-logo=""    group-title="中文新聞",cctv-9
+#EXTINF:-1   tvg-id=""   tvg-name=""    tvg-logo=""    group-title="中文新聞",cctv9
 http://127.0.0.1:8081/douyin.php?id=971054279946
 
 #EXTINF:-1   tvg-id=""   tvg-name=""    tvg-logo=""    group-title="中文新聞",cctv10
