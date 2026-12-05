@@ -3178,7 +3178,7 @@ http://127.0.0.1:8081/catchplaytv/catchplaytvmpd.php?v=2430f4da-2dfd-4901-b051-0
 #KODIPROP:inputstream.adaptive.manifest_type=dash
 #KODIPROP:inputstream.adaptive.license_type=com.widevine.alpha
 #EXTINF:-1 tvg-id="TVBS 56" tvg-name="TVBS 56" group-title="catchplay直播", TVBS 56
-#KODIPROP:inputstream.adaptive.license_key=http://127.0.0.1:8081/catchplaytv/catchplaytvkey.php?v=1ef75edc-dd2a-4415-baab-d397a4a51a02
+#KODIPROP:inputstream.adaptive.license_key=http://127.0.0.1:8081/catchplaytv/catchplaytvkey.php?v=1ef75edc-dd2a-4415-baab-d397a4a51a02&type=license|Content-Type=application/octet-stream|R
 http://127.0.0.1:8081/catchplaytv/catchplaytvmpd.php?v=1ef75edc-dd2a-4415-baab-d397a4a51a02
 
 #KODIPROP:inputstreamaddon=inputstream.adaptive
