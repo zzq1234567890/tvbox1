@@ -1,11 +1,13 @@
 #EXTM3U url-tvg="https://github.com/zzq1234567890/epg/raw/refs/heads/main/twepg.xml.gz"
 
-
+#EXTINF:-1 group-title="中文新聞",match
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key= be336cb1442e5dcc8a411ca21517d5e6:924bccf02b8f7d8c11bafe6ecbaec34a
+https://otte.cache.aiv-cdn.net/iad-nitro/live/clients/dash/enc/ll4uplons8/out/v1/d2c050c73a284d77afc5563f6d302488/cenc.mpd
 
 
 #EXTINF:-1 group-title="中文新聞",Sky Sport Mix - AQ
- 
-
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=fa23a7c0d9c82f0c7b113506e202af8c:a883237ef30932b731f71aa59a0805c0
