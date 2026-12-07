@@ -14,13 +14,12 @@
       "url": " http://fish.y456y.com"
  },
 
-    {
-      "name": "lstv",
-      "url"： "http://47.100.29.86:8080/vod/config2.json"
+    
+  {
+      "name": "艾文",
+     
+     "url": "http://47.100.29.86:8080/vod/config2.json"
     },
-
-
-  
     {
       "name": "艾文",
       "url": "./aiwen.json"
