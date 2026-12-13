@@ -69,17 +69,23 @@ class Spider(Spider):
 
     def homeContent(self, filter):
         result = {"class": [
-            {"type_id": "movie", "type_name": "电影"},
             {"type_id": "series", "type_name": "电视剧"},
             {"type_id": "anime", "type_name": "动漫"},
             {"type_id": "variety", "type_name": "综艺"},
+            {"type_id": "movie", "type_name": "电影"},
             {"type_id": "short_drama", "type_name": "短剧"},
         ], "filters": {}}
         try:
             data = self._api_get("/v1/feed/home")
             cards = []
             for section in data.get("sections", []):
-                cards.extend(section.get("cards", []))
+                # 网站首页的排列顺序就是 sections 的顺序；保留栏目标题，
+                # 供后续字段映射使用，但不伪造网站不存在的内容。
+                for card in section.get("cards", []):
+                    item = dict(card)
+                    item["_section_title"] = section.get("title") or ""
+                    item["_section_subtitle"] = section.get("subtitle") or ""
+                    cards.append(item)
             result["list"] = self._cards_to_videos(cards)
         except Exception as e:
             self.log("首页获取出错: {}".format(e))
@@ -171,12 +177,31 @@ class Spider(Spider):
             if not vid or vid in seen:
                 continue
             seen.add(vid)
+            kind_names = {
+                "series": "电视剧",
+                "anime": "动漫",
+                "variety": "综艺",
+                "movie": "电影",
+                "short_drama": "短剧",
+            }
+            actors = card.get("actors") or []
+            directors = card.get("directors") or []
+            genres = card.get("genres") or []
             result.append({
                 "vod_id": vid,
+                # title 是网站卡片实际显示名称（包含“第X季”时不能改成 normalized_title）。
                 "vod_name": card.get("title") or card.get("normalized_title") or "",
                 "vod_pic": card.get("poster_url") or card.get("carousel_url") or "",
                 "vod_remarks": card.get("remarks") or "",
                 "vod_year": str(card.get("year") or ""),
+                "type_name": kind_names.get(card.get("content_kind"), card.get("content_kind") or ""),
+                "vod_area": card.get("area") or "",
+                "vod_lang": card.get("language") or "",
+                "vod_actor": ",".join(str(x) for x in actors if x),
+                "vod_director": ",".join(str(x) for x in directors if x),
+                "vod_class": ",".join(str(x) for x in genres if x),
+                "vod_score": str(card.get("heat_value") or ""),
+                "vod_content": card.get("description") or card.get("_section_subtitle") or "",
             })
         return result
 
