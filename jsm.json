@@ -2,7 +2,18 @@
     "spider": "./pg.jar",
     "sites": [    
 
-
+{
+      "name": "🏀PPV体育直播",
+	"key": "pptv",
+      "type": 3,
+      "api": "./py/ppv_live.py",
+      "ext": {
+        "proxy": 0,
+        "mode": "http",
+        "expand_substreams": true,
+        "source_tag_in_name": true
+      }
+    },
 {
 "key": "yangshipin_vod",
 	"name": "央视频测试", 
