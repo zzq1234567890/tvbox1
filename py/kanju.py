@@ -124,10 +124,11 @@ class Spider(Spider):
             token = str(id or "").split("$", 1)[-1]
             data = self._api_get("/v1/playback/resolve/{}".format(urllib.parse.quote(token, safe="")))
             options = data.get("line_options", [])
-            flag_text = str(flag or "").lower()
-            # 詳情頁輸出的三個來源與網站 playback_groups 對應；若指定來源不存在，退回網站預設來源。
-            source_index = 1 if "m3u8" in flag_text else 2 if ("api" in flag_text or "yj api" in flag_text) else 0
-            selected = options[source_index] if len(options) > source_index else None
+            # flag 就是詳情頁輸出的 provider_name，例如「1080P-官方S」。
+            # 不再按固定下標或自訂名稱猜測解析站點。
+            wanted = str(flag or "").strip()
+            selected = next((x for x in options
+                             if str(x.get("provider_name") or x.get("label") or "").strip() == wanted), None)
             selected = selected or next((x for x in options if x.get("selected")), None)
             selected = selected or (options[0] if options else {})
             url = selected.get("url", "")
@@ -154,21 +155,30 @@ class Spider(Spider):
 
     def _catalog_to_detail(self, data, vid):
         episodes = data.get("episodes") or []
-        # 網站卡片目前公開三種 playback group；詳情 API 的 group 清單有時為空，
-        # 因此保留網站固定順序，讓 ok影视 能顯示並切換完整來源。
-        source_groups = data.get("playback_groups") or [
-            {"id": "yjplayer", "label": "网页播放器"},
-            {"id": "yjm3u8", "label": "m3u8"},
-            {"id": "yjapi", "label": "YJ API"},
-        ]
-        groups = {}
+        # 详情接口本身只返回 episodes；网站播放页的真实线路在 resolve API 中。
+        # 用首集查询 provider_name，完全按网站当前返回的线路名称输出。
+        source_names = []
+        first_token = next((ep.get("token") or ep.get("id") for ep in episodes), "")
+        if first_token:
+            try:
+                resolved = self._api_get("/v1/playback/resolve/{}".format(
+                    urllib.parse.quote(first_token, safe="")))
+                for option in resolved.get("line_options", []):
+                    name = option.get("provider_name") or option.get("label")
+                    if name and name not in source_names:
+                        source_names.append(name)
+            except Exception as e:
+                self.log("读取播放来源失败: {}".format(e))
+        if not source_names:
+            source_names = ["自动优选"]
+
+        groups = {name: [] for name in source_names}
         for ep in episodes:
             token = ep.get("token") or ep.get("id")
             title = ep.get("title") or ep.get("display_name") or ("第{}集".format(ep.get("number")))
             if token:
-                for source in source_groups:
-                    label = source.get("label") or source.get("id") or "播放线路"
-                    groups.setdefault(label, []).append("{}${}".format(title, token))
+                for name in source_names:
+                    groups[name].append("{}${}".format(title, token))
         return {
             "vod_id": vid,
             "vod_name": data.get("title") or data.get("normalized_title") or "",
