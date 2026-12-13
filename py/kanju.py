@@ -119,12 +119,16 @@ class Spider(Spider):
             return {"list": []}
 
     def playerContent(self, flag, id, vipFlags):
-        """id 應為詳情中的 episode token；API 回傳 resolve ticket，交給播放器解析。"""
+        """按網站播放來源選擇 line option，再返回該來源的 resolve ticket。"""
         try:
             token = str(id or "").split("$", 1)[-1]
             data = self._api_get("/v1/playback/resolve/{}".format(urllib.parse.quote(token, safe="")))
             options = data.get("line_options", [])
-            selected = next((x for x in options if x.get("selected")), None)
+            flag_text = str(flag or "").lower()
+            # 詳情頁輸出的三個來源與網站 playback_groups 對應；若指定來源不存在，退回網站預設來源。
+            source_index = 1 if "m3u8" in flag_text else 2 if ("api" in flag_text or "yj api" in flag_text) else 0
+            selected = options[source_index] if len(options) > source_index else None
+            selected = selected or next((x for x in options if x.get("selected")), None)
             selected = selected or (options[0] if options else {})
             url = selected.get("url", "")
             return {"parse": 1, "playUrl": "", "url": url}
@@ -150,12 +154,21 @@ class Spider(Spider):
 
     def _catalog_to_detail(self, data, vid):
         episodes = data.get("episodes") or []
+        # 網站卡片目前公開三種 playback group；詳情 API 的 group 清單有時為空，
+        # 因此保留網站固定順序，讓 ok影视 能顯示並切換完整來源。
+        source_groups = data.get("playback_groups") or [
+            {"id": "yjplayer", "label": "网页播放器"},
+            {"id": "yjm3u8", "label": "m3u8"},
+            {"id": "yjapi", "label": "YJ API"},
+        ]
         groups = {}
         for ep in episodes:
             token = ep.get("token") or ep.get("id")
             title = ep.get("title") or ep.get("display_name") or ("第{}集".format(ep.get("number")))
             if token:
-                groups.setdefault("看剧AI", []).append("{}${}".format(title, token))
+                for source in source_groups:
+                    label = source.get("label") or source.get("id") or "播放线路"
+                    groups.setdefault(label, []).append("{}${}".format(title, token))
         return {
             "vod_id": vid,
             "vod_name": data.get("title") or data.get("normalized_title") or "",
