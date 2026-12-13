@@ -23,6 +23,7 @@ class Spider(Spider):
 
     def init(self, extend=""):
         self.host = "https://kanju72.com"
+        self._home_sections = {}
         self.headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
             "Accept": "application/json, text/plain, */*",
@@ -68,24 +69,30 @@ class Spider(Spider):
         return json.loads(text or "{}")
 
     def homeContent(self, filter):
-        result = {"class": [
-            {"type_id": "series", "type_name": "电视剧"},
-            {"type_id": "anime", "type_name": "动漫"},
-            {"type_id": "variety", "type_name": "综艺"},
-            {"type_id": "movie", "type_name": "电影"},
-            {"type_id": "short_drama", "type_name": "短剧"},
-        ], "filters": {}}
+        # 不在 Spider 内预写分类；栏目 ID 和名称必须来自网站首页 feed。
+        result = {"class": [], "filters": {}}
         try:
             data = self._api_get("/v1/feed/home")
             cards = []
+            self._home_sections = {}
             for section in data.get("sections", []):
                 # 网站首页的排列顺序就是 sections 的顺序；保留栏目标题，
                 # 供后续字段映射使用，但不伪造网站不存在的内容。
+                section_id = section.get("id") or section.get("title")
+                section_title = section.get("title") or section_id or ""
+                section_cards = []
                 for card in section.get("cards", []):
                     item = dict(card)
                     item["_section_title"] = section.get("title") or ""
                     item["_section_subtitle"] = section.get("subtitle") or ""
                     cards.append(item)
+                    section_cards.append(item)
+                if section_id and section_title:
+                    self._home_sections[str(section_id)] = section_cards
+                    result["class"].append({
+                        "type_id": str(section_id),
+                        "type_name": str(section_title),
+                    })
             result["list"] = self._cards_to_videos(cards)
         except Exception as e:
             self.log("首页获取出错: {}".format(e))
@@ -97,6 +104,21 @@ class Spider(Spider):
 
     def categoryContent(self, tid, pg, filter, extend):
         try:
+            # 首页栏目分类直接使用网站 feed 返回的真实 section，不转换成
+            # 自定义的 series/anime/movie 等分类。
+            section_cards = self._home_sections.get(str(tid))
+            if section_cards is not None:
+                page = int(pg or 1)
+                limit = 20
+                start = (page - 1) * limit
+                videos = self._cards_to_videos(section_cards[start:start + limit])
+                return {
+                    "list": videos,
+                    "page": page,
+                    "pagecount": max(1, (len(section_cards) + limit - 1) // limit),
+                    "limit": limit,
+                    "total": len(section_cards),
+                }
             params = {"kind": str(tid), "page": str(pg), "limit": "20"}
             if isinstance(extend, dict):
                 params.update({k: v for k, v in extend.items() if v})
