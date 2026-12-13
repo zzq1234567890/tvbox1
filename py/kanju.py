@@ -22,7 +22,14 @@ class Spider(Spider):
         return "看剧AI"
 
     def init(self, extend=""):
-        self.host = "https://kanju72.com"
+        # 主站使用 www.kanju.ai；kanju72.com 保留为同源备用站。
+        # 两个域名使用同一套网站 API，但偶尔会出现单站点 CDN/缓存无结果。
+        self.host = "https://www.kanju.ai"
+        self._api_hosts = [
+            "https://www.kanju.ai",
+            "https://kanju.ai",
+            "https://kanju72.com",
+        ]
         self._home_sections = {}
         self.headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
@@ -39,18 +46,35 @@ class Spider(Spider):
         return False
 
     def _api_get(self, path):
-        """调用 kanju72 的签名 GET API。签名原文必须使用 path+query。"""
-        return self._api_request("GET", path)
+        """调用主站签名 GET API；主站空结果或失败时自动切备用站。"""
+        last = {}
+        for host in self._api_hosts:
+            try:
+                data = self._api_request("GET", path, host=host)
+                last = data if isinstance(data, dict) else {}
+                # 搜索和首页若返回空数据，继续访问备用域名；详情等接口
+                # 只要返回了对象就视为成功，避免把合法的电影空剧集误判。
+                is_empty_listing = (
+                    (path.startswith("/v1/browse/catalog") and not data.get("cards")) or
+                    (path == "/v1/feed/home" and not data.get("sections"))
+                )
+                if not data.get("error") and not is_empty_listing:
+                    return data
+            except Exception as e:
+                self.log("API站点 {} 请求失败: {}".format(host, e))
+        return last
 
-    def _api_request(self, method, path, body=None):
+    def _api_request(self, method, path, body=None, host=None):
         """调用网站签名 API；播放线路需要 POST resolve-line 二次换取媒体地址。"""
         ts = str(int(time.time() * 1000))
         nonce = secrets.token_hex(16)
         raw = "{}\n{}\n{}\n{}".format(method, path, ts, nonce)
         signature = hmac.new(self.API_KEY.encode("utf-8"), raw.encode("utf-8"), hashlib.sha256).hexdigest()
+        host = host or self.host
         headers = self.headers.copy()
+        headers["Referer"] = host + "/"
         headers.update({
-            "X-AI-Movie-Site-Host": "kanju72.com",
+            "X-AI-Movie-Site-Host": urllib.parse.urlparse(host).netloc,
             "x-ai-movie-timestamp": ts,
             "x-ai-movie-nonce": nonce,
             "x-ai-movie-signature": signature,
@@ -59,14 +83,19 @@ class Spider(Spider):
         if method == "POST":
             # 部分 ok影视 版本的 Spider.fetch 只封裝 GET，因此 POST 使用 requests，
             # 避免把 postData 當成未知參數而直接失敗。
-            rsp = requests.post(self.host + path, headers=headers,
-                                data=json.dumps(body or {}, ensure_ascii=False), timeout=20)
+            rsp = requests.post(host + path, headers=headers,
+                                data=json.dumps(body or {}, ensure_ascii=False), timeout=15)
         else:
-            rsp = self.fetch(self.host + path, headers=headers)
+            # GET 也使用 requests 并设定超时；部分 Spider.fetch 实现没有
+            # 超时参数，主站故障时会把一次搜索卡死而不是进入备用站。
+            rsp = requests.get(host + path, headers=headers, timeout=15)
         text = getattr(rsp, "text", "")
         if not text and getattr(rsp, "content", None):
             text = rsp.content.decode("utf-8", errors="ignore")
-        return json.loads(text or "{}")
+        try:
+            return json.loads(text or "{}")
+        except Exception:
+            raise RuntimeError("{} 返回非JSON (HTTP {})".format(host, getattr(rsp, "status_code", "?")))
 
     def homeContent(self, filter):
         # 不在 Spider 内预写分类；栏目 ID 和名称必须来自网站首页 feed。
