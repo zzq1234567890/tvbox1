@@ -1,6 +1,16 @@
 {
     "spider": "./pg.jar",
     "sites": [    
+
+			{
+      "key": "py_kj41",
+      "name": "看剧py",
+      "type": 3,
+      "api": "./py/kanju41.py",
+	 "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
   	{
       "key": "py_kj",
       "name": "看剧py",
