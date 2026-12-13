@@ -56,11 +56,21 @@
             "filterable": 0,
             "ext": ""
         },
-      {
+      
+		     {
       "key": "py_hg",
       "name": "红果短剧py",
       "type": 3,
       "api": "./py/红果短剧.py",
+	 "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+		{
+      "key": "py_kj",
+      "name": "看剧py",
+      "type": 3,
+      "api": "./py/kanju.py",
 	 "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
