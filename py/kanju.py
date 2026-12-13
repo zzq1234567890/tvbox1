@@ -7,6 +7,7 @@
 import hashlib
 import hmac
 import json
+import requests
 import secrets
 import time
 import urllib.parse
@@ -38,9 +39,13 @@ class Spider(Spider):
 
     def _api_get(self, path):
         """调用 kanju72 的签名 GET API。签名原文必须使用 path+query。"""
+        return self._api_request("GET", path)
+
+    def _api_request(self, method, path, body=None):
+        """调用网站签名 API；播放线路需要 POST resolve-line 二次换取媒体地址。"""
         ts = str(int(time.time() * 1000))
         nonce = secrets.token_hex(16)
-        raw = "GET\n{}\n{}\n{}".format(path, ts, nonce)
+        raw = "{}\n{}\n{}\n{}".format(method, path, ts, nonce)
         signature = hmac.new(self.API_KEY.encode("utf-8"), raw.encode("utf-8"), hashlib.sha256).hexdigest()
         headers = self.headers.copy()
         headers.update({
@@ -48,8 +53,15 @@ class Spider(Spider):
             "x-ai-movie-timestamp": ts,
             "x-ai-movie-nonce": nonce,
             "x-ai-movie-signature": signature,
+            "Content-Type": "application/json",
         })
-        rsp = self.fetch(self.host + path, headers=headers)
+        if method == "POST":
+            # 部分 ok影视 版本的 Spider.fetch 只封裝 GET，因此 POST 使用 requests，
+            # 避免把 postData 當成未知參數而直接失敗。
+            rsp = requests.post(self.host + path, headers=headers,
+                                data=json.dumps(body or {}, ensure_ascii=False), timeout=20)
+        else:
+            rsp = self.fetch(self.host + path, headers=headers)
         text = getattr(rsp, "text", "")
         if not text and getattr(rsp, "content", None):
             text = rsp.content.decode("utf-8", errors="ignore")
@@ -122,17 +134,32 @@ class Spider(Spider):
         """按網站播放來源選擇 line option，再返回該來源的 resolve ticket。"""
         try:
             token = str(id or "").split("$", 1)[-1]
-            data = self._api_get("/v1/playback/resolve/{}".format(urllib.parse.quote(token, safe="")))
+            data = self._api_get("/v1/playback/resolve/{}?view=compact".format(urllib.parse.quote(token, safe="")))
             options = data.get("line_options", [])
             # flag 就是詳情頁輸出的 provider_name，例如「1080P-官方S」。
             # 不再按固定下標或自訂名稱猜測解析站點。
             wanted = str(flag or "").strip()
-            selected = next((x for x in options
-                             if str(x.get("provider_name") or x.get("label") or "").strip() == wanted), None)
-            selected = selected or next((x for x in options if x.get("selected")), None)
-            selected = selected or (options[0] if options else {})
-            url = selected.get("url", "")
-            return {"parse": 1, "playUrl": "", "url": url}
+            preferred = next((x for x in options
+                              if str(x.get("provider_name") or x.get("label") or "").strip() == wanted), None)
+            default = next((x for x in options if x.get("selected")), None)
+            # 保留用户选中的来源优先级；该来源失效时，按网站线路顺序自动尝试其他来源。
+            candidates = []
+            for item in [preferred, default] + options:
+                if item and item not in candidates:
+                    candidates.append(item)
+            for selected in candidates:
+                url = selected.get("url", "")
+                if not url.startswith("resolve://"):
+                    if url.startswith(("http://", "https://")):
+                        return {"parse": 0, "playUrl": "", "url": url}
+                    continue
+                ticket = url[len("resolve://"):]
+                resolved = self._api_request(
+                    "POST", "/v1/playback/resolve-line?view=compact", {"ticket": ticket})
+                real_url = (resolved.get("line") or {}).get("url") or ""
+                if real_url.startswith(("http://", "https://")):
+                    return {"parse": 0, "playUrl": "", "url": real_url}
+            return {"parse": 1, "playUrl": "", "url": ""}
         except Exception as e:
             self.log("播放链接获取出错: {}".format(e))
             return {"parse": 1, "playUrl": "", "url": ""}
