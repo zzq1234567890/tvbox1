@@ -1885,417 +1885,684 @@ https://php.946985.filegear-sg.me/mytv265.php?id=NOWR
 #EXTINF:-1 tvg-id="CONCERTO" tvg-name="Concerto" tvg-logo="https://smart.946985.filegear-sg.me/logo/Concerto.png" group-title="mytvsuper",Concerto
 https://php.946985.filegear-sg.me/mytv265.php?id=CONC
 
-
-
 #EXTINF:-1 tvg-id="翡翠台" tvg-name="翡翠台" tvg-logo="https://iptv.yang-1989.xyz/logo/翡翠台.webp" group-title="mytvsuper",翡翠台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=0958b9c657622c465a6205eb2252b8ed:2d2fd7b1661b1e28de38268872b48480
-https://iptv.yang-1989.xyz/myTV/dna5d5.mpd
+https://iptv.yang-1989.xyz/myTV/mf28mx.mpd
 #EXTINF:-1 tvg-id="翡翠台" tvg-name="翡翠台" tvg-logo="https://iptv.yang-1989.xyz/logo/翡翠台.webp" group-title="mytvsuper",翡翠台 4K
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=2c045f5adb26d391cc41cd01f00416fa:fc146771a9b096fc4cb57ffe769861be
-https://iptv.yang-1989.xyz/myTV/eesu54.mpd
+https://iptv.yang-1989.xyz/myTV/qygm67.mpd
 #EXTINF:-1 tvg-id="TVB Plus" tvg-name="TVB Plus" tvg-logo="https://iptv.yang-1989.xyz/logo/TVB%20Plus.webp" group-title="mytvsuper",TVB Plus
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=56603b65fa1d7383b6ef0e73b9ae69fa:5d9d8e957d2e45d8189a56fe8665aaaa
-https://iptv.yang-1989.xyz/myTV/2haruk.mpd
+https://iptv.yang-1989.xyz/myTV/8xz45r.mpd
 #EXTINF:-1 tvg-id="無綫新聞台" tvg-name="無綫新聞台" tvg-logo="https://iptv.yang-1989.xyz/logo/無綫新聞台.webp" group-title="mytvsuper",無綫新聞台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=90a0bd01d9f6cbb39839cd9b68fc26bc:51546d1f2af0547f0e961995b60a32a1
-https://iptv.yang-1989.xyz/myTV/44kcpw.mpd
+https://iptv.yang-1989.xyz/myTV/rhws3m.mpd
 #EXTINF:-1 tvg-id="明珠台" tvg-name="明珠台" tvg-logo="https://iptv.yang-1989.xyz/logo/明珠台.webp" group-title="mytvsuper",明珠台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=e04facdd91354deee318c674993b74c1:8f97a629de680af93a652c3102b65898
-https://iptv.yang-1989.xyz/myTV/axeafd.mpd
+https://iptv.yang-1989.xyz/myTV/smq9br.mpd
 #EXTINF:-1 tvg-id="千禧經典台" tvg-name="千禧經典台" tvg-logo="https://iptv.yang-1989.xyz/logo/千禧經典台.webp" group-title="mytvsuper",千禧經典台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=6c308490b3198b62a988917253653692:660578b8966fe8012ad51b9aae7a5d78
-https://iptv.yang-1989.xyz/myTV/fsgzsn.mpd
+https://iptv.yang-1989.xyz/myTV/9qdyr8.mpd
 #EXTINF:-1 tvg-id="亞洲劇台" tvg-name="亞洲劇台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",亞洲劇台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=df5c0e617dffc3e3c44cb733dccb33c0:7d00ec9cd4f54d5baf94c03edc8cfe25
-https://iptv.yang-1989.xyz/myTV/4azagu.mpd
+https://iptv.yang-1989.xyz/myTV/qsytd2.mpd
 #EXTINF:-1 tvg-id="華語劇台" tvg-name="華語劇台" tvg-logo="https://iptv.yang-1989.xyz/logo/華語劇台.webp" group-title="mytvsuper",華語劇台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=baae227b5fc06e2545868d4a1c9ced14:8cd460458b0bdecca5c12791b6409278
-https://iptv.yang-1989.xyz/myTV/css4uk.mpd
+https://iptv.yang-1989.xyz/myTV/xrfpay.mpd
 #EXTINF:-1 tvg-id="黃金翡翠台" tvg-name="黃金翡翠台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",黃金翡翠台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=8fe3db1a24969694ae3447f26473eb9f:5cce95833568b9e322f17c61387b306f
-https://iptv.yang-1989.xyz/myTV/6stw78.mpd
+https://iptv.yang-1989.xyz/myTV/vgz3dk.mpd
 #EXTINF:-1 tvg-id="黃金華劇台" tvg-name="黃金華劇台" tvg-logo="https://iptv.yang-1989.xyz/logo/黃金華劇台.webp" group-title="mytvsuper",黃金華劇台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=acd93a5f665efd4feadb26f5ed48fd96:c6ce58ef9cce30638e0c2e9fc45a6dbd
-https://iptv.yang-1989.xyz/myTV/st269g.mpd
+https://iptv.yang-1989.xyz/myTV/v8fbsf.mpd
 #EXTINF:-1 tvg-id="娛樂新聞台" tvg-name="娛樂新聞台" tvg-logo="https://iptv.yang-1989.xyz/logo/娛樂新聞台.webp" group-title="mytvsuper",娛樂新聞台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=6fa0e47750b5e2fb6adf9b9a0ac431a3:a256220e6c2beaa82f4ca5fba4ec1f95
-https://iptv.yang-1989.xyz/myTV/jdydud.mpd
+https://iptv.yang-1989.xyz/myTV/7mds6t.mpd
 #EXTINF:-1 tvg-id="戲曲台" tvg-name="戲曲台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",戲曲台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=c91c296ef6c46b3f2af1da257553bd17:d6e92d5e594f6f8e494a6e1c9df75298
-https://iptv.yang-1989.xyz/myTV/hw2apk.mpd
+https://iptv.yang-1989.xyz/myTV/8nfc4v.mpd
 #EXTINF:-1 tvg-id="SUPER識食" tvg-name="SUPER識食" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",SUPER識食
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=2370118ce3d6fafe17502b0176abf9ae:357c7b5a9d01c25d8e30e46cc396de08
-https://iptv.yang-1989.xyz/myTV/sfsrqu.mpd
+https://iptv.yang-1989.xyz/myTV/m7stks.mpd
 #EXTINF:-1 tvg-id="SUPER靈異" tvg-name="SUPER靈異" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",SUPER靈異
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=d841bf650caca3bf4441a536ae8580d5:c401a71b63dfa7bab1be378605973c2c
-https://iptv.yang-1989.xyz/myTV/2grcxf.mpd
+https://iptv.yang-1989.xyz/myTV/y2c648.mpd
 #EXTINF:-1 tvg-id="SUPER處境劇" tvg-name="SUPER處境劇" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",SUPER處境劇
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=203638a2e2fd4786190a58393640de54:97e1ec12dda5ee64561e072d9825e3b0
-https://iptv.yang-1989.xyz/myTV/d54ca8.mpd
+https://iptv.yang-1989.xyz/myTV/9dzy27.mpd
 #EXTINF:-1 tvg-id="SUPER亞視劇" tvg-name="SUPER亞視劇" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",SUPER亞視劇
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=b6c020768505fa6c7910726b8ca302f0:4b5cba6d27559e6f28a232791f068824
-https://iptv.yang-1989.xyz/myTV/92q48b.mpd
+https://iptv.yang-1989.xyz/myTV/95rh4m.mpd
 #EXTINF:-1 tvg-id="SUPER資訊娛樂" tvg-name="SUPER資訊娛樂" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",SUPER資訊娛樂
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=206a559933b51efbba226fe939040d68:c671ac5afccd7f2d26839e6d9b91d130
-https://iptv.yang-1989.xyz/myTV/mtjxzq.mpd
+https://iptv.yang-1989.xyz/myTV/p5y42q.mpd
 #EXTINF:-1 tvg-id="真情SUPER煲" tvg-name="真情SUPER煲" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",真情SUPER煲
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=248ed59a4671da39b3bb71f860760b91:b0bd7d1495e3df963ae21790551094e1
-https://iptv.yang-1989.xyz/myTV/z8jdkd.mpd
+https://iptv.yang-1989.xyz/myTV/8v7zc6.mpd
 #EXTINF:-1 tvg-id="愛．回家SUPER煲" tvg-name="愛．回家SUPER煲" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",愛．回家SUPER煲
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=c83f061a8685a0071fc62c65b6ab7af3:b8cf98951b940dca9174230430faf10d
-https://iptv.yang-1989.xyz/myTV/5hntfd.mpd
+https://iptv.yang-1989.xyz/myTV/tr74qh.mpd
 #EXTINF:-1 tvg-id="SUPER Game Show" tvg-name="SUPER Game Show" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",SUPER Game Show
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=977869c9cd6aa804921a2e20724b9e6c:16f76fa19ae5199c920de5cfc1a6ca1e
-https://iptv.yang-1989.xyz/myTV/z9858h.mpd
+https://iptv.yang-1989.xyz/myTV/nuembg.mpd
 #EXTINF:-1 tvg-id="SUPER Sports" tvg-name="SUPER Sports" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",SUPER Sports
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=0d57dc882191c22a9f8185ab7e9a629b:0d2b2edbea04dde8ff880d20e20261ad
-https://iptv.yang-1989.xyz/myTV/xp8a6n.mpd
+https://iptv.yang-1989.xyz/myTV/5jr9ct.mpd
 #EXTINF:-1 tvg-id="SUPER Music" tvg-name="SUPER Music" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",SUPER Music
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=0d321fc47b49372df79500c8b7a5e9fc:0c4be4e8f7ccedced7de0b7434493be4
-https://iptv.yang-1989.xyz/myTV/agn5s4.mpd
+https://iptv.yang-1989.xyz/myTV/ebgc26.mpd
 #EXTINF:-1 tvg-id="SUPER FREE" tvg-name="SUPER FREE" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",SUPER FREE
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=0737b75ee8906c00bb7bb8f666da72a0:15f515458cdb5107452f943a111cbe89
-https://iptv.yang-1989.xyz/myTV/utznv7.mpd
+https://iptv.yang-1989.xyz/myTV/kvktbp.mpd
 #EXTINF:-1 tvg-id="myTV SUPER 18台" tvg-name="myTV SUPER 18台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",myTV SUPER 18台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=72de7d0a1850c8d40c5bdf9747a4ca7c:4967537ff0bc8209277160759de4adef
-https://iptv.yang-1989.xyz/myTV/s6mp6z.mpd
+https://iptv.yang-1989.xyz/myTV/nrsa4b.mpd
 #EXTINF:-1 tvg-id="SUPER Kids Channel" tvg-name="SUPER Kids Channel" tvg-logo="https://iptv.yang-1989.xyz/logo/SUPER%20Kids%20Channel.webp" group-title="mytvsuper",SUPER Kids Channel
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=42527ca90ad525ba2eac9979c93d3bca:b730006ad1da48b412ceb1f9e36a833d
-https://iptv.yang-1989.xyz/myTV/5zsv7g.mpd
+https://iptv.yang-1989.xyz/myTV/5ec6up.mpd
 #EXTINF:-1 tvg-id="ZooMoo" tvg-name="ZooMoo" tvg-logo="https://iptv.yang-1989.xyz/logo/ZooMoo.webp" group-title="mytvsuper",ZooMoo
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=9c302eb50bef5a9589d97cb90982b05e:2603e646caafe22bc4e8a17b5a2dd55b
-https://iptv.yang-1989.xyz/myTV/8yetm2.mpd
+https://iptv.yang-1989.xyz/myTV/kh8hnx.mpd
 #EXTINF:-1 tvg-id="Nickelodeon" tvg-name="Nickelodeon" tvg-logo="https://iptv.yang-1989.xyz/logo/Nickelodeon.webp" group-title="mytvsuper",Nickelodeon
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=0e69430290ed7b00af4db78419dcad8b:e4769b57a66e8e9737d6d86f317600c0
-https://iptv.yang-1989.xyz/myTV/cbvaak.mpd
+https://iptv.yang-1989.xyz/myTV/795nnx.mpd
 #EXTINF:-1 tvg-id="Nick Jr" tvg-name="Nick Jr" tvg-logo="https://iptv.yang-1989.xyz/logo/Nick%20Jr.webp" group-title="mytvsuper",Nick Jr
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=9f1385d2a12a67b572b9d968eb850337:3086bcd49a909606a8686858c05c7e33
-https://iptv.yang-1989.xyz/myTV/j7bty7.mpd
+https://iptv.yang-1989.xyz/myTV/6hqgwd.mpd
 #EXTINF:-1 tvg-id="粵語片台" tvg-name="粵語片台" tvg-logo="https://iptv.yang-1989.xyz/logo/粵語片台.webp" group-title="mytvsuper",粵語片台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=5b90da7fd2f018bf85a757241075626f:75c0897b4cf5ce154ddae86eddb79cd3
-https://iptv.yang-1989.xyz/myTV/gs2tyf.mpd
+https://iptv.yang-1989.xyz/myTV/e869rr.mpd
 #EXTINF:-1 tvg-id="美亞電影台" tvg-name="美亞電影台" tvg-logo="https://iptv.yang-1989.xyz/logo/美亞電影台.webp" group-title="mytvsuper",美亞電影台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=c5d6f2afbd6b276312b0471a653828e1:ecbbb4a3ffa2200ae69058e20e71e91b
-https://iptv.yang-1989.xyz/myTV/tgqh5u.mpd
+https://iptv.yang-1989.xyz/myTV/ww7yy7.mpd
 #EXTINF:-1 tvg-id="Thrill" tvg-name="Thrill" tvg-logo="https://iptv.yang-1989.xyz/logo/Thrill.webp" group-title="mytvsuper",Thrill
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=b22355363ab2b09a6def54be0c89b9f2:4b196c2bf24b37e82a81031246de6efe
-https://iptv.yang-1989.xyz/myTV/pgxws2.mpd
+https://iptv.yang-1989.xyz/myTV/djs6ng.mpd
 #EXTINF:-1 tvg-id="天映經典頻道" tvg-name="天映經典頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/天映經典頻道.webp" group-title="mytvsuper",天映經典頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=627b6ca150887912bec47ae4a9b85269:2bf49b2105d20544a6db89c0577b9802
-https://iptv.yang-1989.xyz/myTV/xfmh4k.mpd
+https://iptv.yang-1989.xyz/myTV/3t7yg2.mpd
 #EXTINF:-1 tvg-id="中國電影頻道" tvg-name="中國電影頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/中國電影頻道.webp" group-title="mytvsuper",中國電影頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=cabb16d20e71b512f24e9ece0cb09396:2d43505980a22014ee1a476880982308
-https://iptv.yang-1989.xyz/myTV/czaqcp.mpd
+https://iptv.yang-1989.xyz/myTV/qkp47m.mpd
 #EXTINF:-1 tvg-id="ROCK Action" tvg-name="ROCK Action" tvg-logo="https://iptv.yang-1989.xyz/logo/ROCK%20Action.webp" group-title="mytvsuper",ROCK Action
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=358eacad1f06e8e375493dabee96d865:461a02b2eb1232c6c100b95bd0bf40f8
-https://iptv.yang-1989.xyz/myTV/evh2vp.mpd
+https://iptv.yang-1989.xyz/myTV/gjsdpf.mpd
 #EXTINF:-1 tvg-id="PopC" tvg-name="PopC" tvg-logo="https://iptv.yang-1989.xyz/logo/PopC.webp" group-title="mytvsuper",PopC
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=221591babff135a71961d09399d2c922:c80ca4c7b801a76a07179dfb7debb57d
-https://iptv.yang-1989.xyz/myTV/uajqsz.mpd
+https://iptv.yang-1989.xyz/myTV/v6vqdg.mpd
 #EXTINF:-1 tvg-id="Action Hollywood Movies" tvg-name="Action Hollywood Movies" tvg-logo="https://iptv.yang-1989.xyz/logo/Action%20Hollywood%20Movies.webp" group-title="mytvsuper",Action Hollywood Movies
-https://iptv.yang-1989.xyz/myTV/j4r9t9.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/fd3nqt.m3u8
 #EXTINF:-1 tvg-id="Rialto Classic Movies" tvg-name="Rialto Classic Movies" tvg-logo="https://iptv.yang-1989.xyz/logo/Rialto%20Classic%20Movies.webp" group-title="mytvsuper",Rialto Classic Movies
-https://iptv.yang-1989.xyz/myTV/a8m9vt.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/wgu29z.m3u8
 #EXTINF:-1 tvg-id="KIX" tvg-name="KIX" tvg-logo="https://iptv.yang-1989.xyz/logo/KIX.webp" group-title="mytvsuper",KIX
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=3b4a44c5ef3217c55a357ad976d328b2:f3355e5a30722e631031b851642c27f1
-https://iptv.yang-1989.xyz/myTV/vky32k.mpd
+https://iptv.yang-1989.xyz/myTV/jbrdtn.mpd
 #EXTINF:-1 tvg-id="TRACE Sport Stars" tvg-name="TRACE Sport Stars" tvg-logo="https://iptv.yang-1989.xyz/logo/TRACE%20Sport%20Stars.webp" group-title="mytvsuper",TRACE Sport Stars
-https://iptv.yang-1989.xyz/myTV/xqqqh9.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/kqtnam.m3u8
 #EXTINF:-1 tvg-id="Love Nature 4K" tvg-name="Love Nature 4K" tvg-logo="https://iptv.yang-1989.xyz/logo/Love%20Nature%204K.webp" group-title="mytvsuper",Love Nature 4K
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=037c644cb92137ac5c8d653e952e4c8f:b3b2fcbe576a63cf3bbb9425da3de4cf
-https://iptv.yang-1989.xyz/myTV/bm37us.mpd
+https://iptv.yang-1989.xyz/myTV/59uznf.mpd
 #EXTINF:-1 tvg-id="Global Trekker" tvg-name="Global Trekker" tvg-logo="https://iptv.yang-1989.xyz/logo/Global%20Trekker.webp" group-title="mytvsuper",Global Trekker
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=a8f381c2a3114cc6c55f50b6ff0c78f3:86922e5993788488e1eca857c00d4fab
-https://iptv.yang-1989.xyz/myTV/fe3gjx.mpd
+https://iptv.yang-1989.xyz/myTV/w6mfxg.mpd
 #EXTINF:-1 tvg-id="Pet Club TV" tvg-name="Pet Club TV" tvg-logo="https://iptv.yang-1989.xyz/logo/Pet%20Club%20TV.webp" group-title="mytvsuper",Pet Club TV
-https://iptv.yang-1989.xyz/myTV/dnrpya.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/vm4cm7.m3u8
 #EXTINF:-1 tvg-id="Globetrotter" tvg-name="Globetrotter" tvg-logo="https://iptv.yang-1989.xyz/logo/Globetrotter.webp" group-title="mytvsuper",Globetrotter
-https://iptv.yang-1989.xyz/myTV/dfkcfb.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/8yqwms.m3u8
 #EXTINF:-1 tvg-id="Docsville" tvg-name="Docsville" tvg-logo="https://iptv.yang-1989.xyz/logo/Docsville.webp" group-title="mytvsuper",Docsville
-https://iptv.yang-1989.xyz/myTV/77z3rv.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/e8cwg6.m3u8
 #EXTINF:-1 tvg-id="Wild Stuff" tvg-name="Wild Stuff" tvg-logo="https://iptv.yang-1989.xyz/logo/Wild%20Stuff.webp" group-title="mytvsuper",Wild Stuff
-https://iptv.yang-1989.xyz/myTV/hp7dr7.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/c6s8z9.m3u8
 #EXTINF:-1 tvg-id="ROCK綜藝娛樂" tvg-name="ROCK綜藝娛樂" tvg-logo="https://iptv.yang-1989.xyz/logo/ROCK%20Entertainment.webp" group-title="mytvsuper",ROCK 綜藝娛樂
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=002d034731b6ac938ea7ba85bc3dc759:6694258c023d73492a10acb860bc6161
-https://iptv.yang-1989.xyz/myTV/2e49ss.mpd
+https://iptv.yang-1989.xyz/myTV/hzvab5.mpd
 #EXTINF:-1 tvg-id="ROCK X Stream" tvg-name="ROCK X Stream" tvg-logo="https://iptv.yang-1989.xyz/logo/ROCK%20X%20Stream.webp" group-title="mytvsuper",ROCK X Stream
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=56e7f3bf6e1f142a3ac51b2ca83e7919:ba733df582f18b4b9c990a52d61d2fc6
-https://iptv.yang-1989.xyz/myTV/5wjayd.mpd
+https://iptv.yang-1989.xyz/myTV/kvmvc7.mpd
 #EXTINF:-1 tvg-id="tvN" tvg-name="tvN" tvg-logo="https://iptv.yang-1989.xyz/logo/tvN.webp" group-title="mytvsuper",tvN
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=adcab9e8e5644ff35f04e4035cc6ad3b:d8e879e108a96fde6537c1b679c369b5
-https://iptv.yang-1989.xyz/myTV/rwf274.mpd
+https://iptv.yang-1989.xyz/myTV/crakkt.mpd
 #EXTINF:-1 tvg-id="無線衛星亞洲台" tvg-name="無線衛星亞洲台" tvg-logo="https://iptv.yang-1989.xyz/logo/無線衛星亞洲台.webp" group-title="mytvsuper",無線衛星亞洲台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=ad7b06658e8a36a06def6b3550bde35c:b672f89570a630abb1d2abb5030e6303
-https://iptv.yang-1989.xyz/myTV/e6qxvh.mpd
+https://iptv.yang-1989.xyz/myTV/qe6j3k.mpd
 #EXTINF:-1 tvg-id="CGTN 記錄頻道" tvg-name="CGTN 記錄頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/CGTN纪录.webp" group-title="mytvsuper",CGTN 記錄頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=b570ae67cb063428b158eb2f91c6d77c:c573dabca79a17f81755c0d4b33384bc
-https://iptv.yang-1989.xyz/myTV/p6a56e.mpd
+https://iptv.yang-1989.xyz/myTV/u58vt3.mpd
 #EXTINF:-1 tvg-id="CGTN 英語頻道" tvg-name="CGTN 英語頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/CGTN.webp" group-title="mytvsuper",CGTN 英語頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=4331903278b673916cc6940a8b8d9e7e:02a409115819de9acd9e907b053e3aa8
-https://iptv.yang-1989.xyz/myTV/w6mxjj.mpd
+https://iptv.yang-1989.xyz/myTV/wt9srr.mpd
 #EXTINF:-1 tvg-id="中央電視台綜合頻道" tvg-name="中央電視台綜合頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/CCTV1.webp" group-title="mytvsuper",中央電視台綜合頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=e50b18fee7cab76b9f2822e2ade8773a:2e2e8602b6d835ccf10ee56a9a7d91a2
-https://iptv.yang-1989.xyz/myTV/nr4y6b.mpd
+https://iptv.yang-1989.xyz/myTV/yx4kjc.mpd
 #EXTINF:-1 tvg-id="中國中央電視台中文國際頻道" tvg-name="中國中央電視台中文國際頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/CCTV4.webp" group-title="mytvsuper",中國中央電視台中文國際頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=9b2762e6912e2f37a1cad1df9af6dc6e:f4edc1240a3e852661c0607db463a6dd
-https://iptv.yang-1989.xyz/myTV/6cvbn3.mpd
+https://iptv.yang-1989.xyz/myTV/bg53e5.mpd
 #EXTINF:-1 tvg-id="中國中央電視台娛樂頻道" tvg-name="中國中央電視台娛樂頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/CCTV娱乐.webp" group-title="mytvsuper",中國中央電視台娛樂頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=e173591f7ab25dbc47f6c05abcbb92c7:21c5e4987d1e255d0e171280ad13d815
-https://iptv.yang-1989.xyz/myTV/cbwg3a.mpd
+https://iptv.yang-1989.xyz/myTV/vypes7.mpd
 #EXTINF:-1 tvg-id="中國中央電視台戲曲頻道" tvg-name="中國中央電視台戲曲頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/CCTV戏曲.webp" group-title="mytvsuper",中國中央電視台戲曲頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=310ee76e894b8361fefdedf5c7b50983:f113fcca4a982e53ba2fc31e7fbf6e2c
-https://iptv.yang-1989.xyz/myTV/ddzy5q.mpd
+https://iptv.yang-1989.xyz/myTV/a7628c.mpd
 #EXTINF:-1 tvg-id="東方衛視國際頻道" tvg-name="東方衛視國際頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/东方卫视.webp" group-title="mytvsuper",東方衛視國際頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=9d6a139158dd1fcd807d1cfc8667e965:f643ba9204ebba7a5ffd3970cfbc794c
-https://iptv.yang-1989.xyz/myTV/fd2265.mpd
+https://iptv.yang-1989.xyz/myTV/awjsgw.mpd
 #EXTINF:-1 tvg-id="雲南瀾湄國際衛視" tvg-name="雲南瀾湄國際衛視" tvg-logo="https://iptv.yang-1989.xyz/logo/雲南瀾湄國際衛視.webp" group-title="mytvsuper",雲南瀾湄國際衛視
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=7ec2be4ec767b0a7b23bb9d665c39dab:738f330e2e319ee51ebcb8f2d0614f0a
-https://iptv.yang-1989.xyz/myTV/yepgzy.mpd
+https://iptv.yang-1989.xyz/myTV/jdyj5e.mpd
 #EXTINF:-1 tvg-id="安徽廣播電視台國際頻道" tvg-name="安徽廣播電視台國際頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/安徽卫视.webp" group-title="mytvsuper",安徽廣播電視台國際頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=460151d2b91a7504c6e7fcdc2e5b3ccc:a2900973ab6de674a8535fd1627f8cce
-https://iptv.yang-1989.xyz/myTV/gth2nx.mpd
+https://iptv.yang-1989.xyz/myTV/35zua8.mpd
 #EXTINF:-1 tvg-id="北京電視台國際頻道" tvg-name="北京電視台國際頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/北京卫视.webp" group-title="mytvsuper",北京電視台國際頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=a8965a188153cee562c067ba66b0f0fb:c373bfab2e75b979beefbb6b370bcdc2
-https://iptv.yang-1989.xyz/myTV/4khpar.mpd
+https://iptv.yang-1989.xyz/myTV/4wknj3.mpd
 #EXTINF:-1 tvg-id="福建海峽衛視國際頻道" tvg-name="福建海峽衛視國際頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/海峡卫视.webp" group-title="mytvsuper",福建海峽衛視國際頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=3d5e3a2fd144c5f196cbcb9d037b417d:7be2fcb0ee5efe52ff95b0866f183abb
-https://iptv.yang-1989.xyz/myTV/e2tebm.mpd
+https://iptv.yang-1989.xyz/myTV/pm7c63.mpd
 #EXTINF:-1 tvg-id="湖南電視台國際頻道" tvg-name="湖南電視台國際頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/湖南卫视.webp" group-title="mytvsuper",湖南電視台國際頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=a43885f5c495e3ce5b1162ecb5c35c03:e506caf7a71025850e8823c07a1b29dc
-https://iptv.yang-1989.xyz/myTV/93s2vk.mpd
+https://iptv.yang-1989.xyz/myTV/hkpua4.mpd
 #EXTINF:-1 tvg-id="江蘇電視台國際頻道" tvg-name="江蘇電視台國際頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/江苏卫视.webp" group-title="mytvsuper",江蘇電視台國際頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=5287fd241995f7b097597c4349bea5b5:23398eb21eee12ddb9a9df1dd6373687
-https://iptv.yang-1989.xyz/myTV/tpzqwz.mpd
+https://iptv.yang-1989.xyz/myTV/43nhpn.mpd
 #EXTINF:-1 tvg-id="廣東廣播電視台大灣區衛視頻道" tvg-name="廣東廣播電視台大灣區衛視頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/广东卫视.webp" group-title="mytvsuper",廣東廣播電視台大灣區衛視頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=25049a9d742e24329e009d2a8a02b4bd:914a1b9442ba239aaa5a8f63c6e10f83
-https://iptv.yang-1989.xyz/myTV/dw8xus.mpd
+https://iptv.yang-1989.xyz/myTV/96qfuk.mpd
 #EXTINF:-1 tvg-id="浙江電視台國際頻道" tvg-name="浙江電視台國際頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/浙江卫视.webp" group-title="mytvsuper",浙江電視台國際頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=8799940a2a97f5eb997753983be48fe5:53c4b68330f10e5507d3c0647703031e
-https://iptv.yang-1989.xyz/myTV/afbucr.mpd
+https://iptv.yang-1989.xyz/myTV/wchs6b.mpd
 #EXTINF:-1 tvg-id="深圳衛視國際頻道" tvg-name="深圳衛視國際頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/深圳卫视.webp" group-title="mytvsuper",深圳衛視國際頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=a265a47191734322dc32596c771887cc:5d19d055e814b3fcc521afe772ecf110
-https://iptv.yang-1989.xyz/myTV/6emppn.mpd
+https://iptv.yang-1989.xyz/myTV/wv96dd.mpd
 #EXTINF:-1 tvg-id="that's 70s" tvg-name="that's 70s" tvg-logo="https://iptv.yang-1989.xyz/logo/that's%2070s.webp" group-title="mytvsuper",that's 70s
-https://iptv.yang-1989.xyz/myTV/xs7vrw.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/rs85et.m3u8
 #EXTINF:-1 tvg-id="that's 80s" tvg-name="that's 80s" tvg-logo="https://iptv.yang-1989.xyz/logo/that's%2080s.webp" group-title="mytvsuper",that's 80s
-https://iptv.yang-1989.xyz/myTV/5kgpt3.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/6jpyng.m3u8
 #EXTINF:-1 tvg-id="that's Rock" tvg-name="that's Rock" tvg-logo="https://iptv.yang-1989.xyz/logo/that's%20Rock.webp" group-title="mytvsuper",that's Rock
-https://iptv.yang-1989.xyz/myTV/8rgbqq.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/y9hht9.m3u8
 #EXTINF:-1 tvg-id="that's 90s00s" tvg-name="that's 90s00s" tvg-logo="https://iptv.yang-1989.xyz/logo/that's%2090s00s.webp" group-title="mytvsuper",that's 90s00s
-https://iptv.yang-1989.xyz/myTV/uz8qmu.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/urpsnd.m3u8
 #EXTINF:-1 tvg-id="Concerto" tvg-name="Concerto" tvg-logo="https://iptv.yang-1989.xyz/logo/Concerto.webp" group-title="mytvsuper",Concerto
-https://iptv.yang-1989.xyz/myTV/p5samx.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/yyp3mp.m3u8
 #EXTINF:-1 tvg-id="TRACE Urban" tvg-name="TRACE Urban" tvg-logo="https://iptv.yang-1989.xyz/logo/TRACE%20Urban.webp" group-title="mytvsuper",TRACE Urban
-https://iptv.yang-1989.xyz/myTV/2se8um.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/q6e52q.m3u8
 #EXTINF:-1 tvg-id="NewTV古裝劇場" tvg-name="NewTV古裝劇場" tvg-logo="https://iptv.yang-1989.xyz/logo/NewTV古装.webp" group-title="mytvsuper",NewTV 古裝劇場
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=8413d081b89c30a154190546aa9a3aae:7e671fe8f58adde998bd598402f99141
-https://iptv.yang-1989.xyz/myTV/xm9nh6.mpd
+https://iptv.yang-1989.xyz/myTV/ra5a6b.mpd
 #EXTINF:-1 tvg-id="NewTV科教" tvg-name="NewTV科教" tvg-logo="https://iptv.yang-1989.xyz/logo/NewTV科教.webp" group-title="mytvsuper",NewTV 科教
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=98e2cc4a310b3efb731b935f351364db:de1a0f214080baca0a3f63ee384e17b7
-https://iptv.yang-1989.xyz/myTV/3tw3da.mpd
+https://iptv.yang-1989.xyz/myTV/wnsp8y.mpd
 #EXTINF:-1 tvg-id="NewTV養生" tvg-name="NewTV養生" tvg-logo="https://iptv.yang-1989.xyz/logo/NewTV養生.webp" group-title="mytvsuper",NewTV 養生
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=ecfeb1656c27c777daa840a3f95bae4c:7579f8a86d20687f13a09174d0278f2b
-https://iptv.yang-1989.xyz/myTV/n34vys.mpd
+https://iptv.yang-1989.xyz/myTV/5d489j.mpd
 #EXTINF:-1 tvg-id="NewTV功夫" tvg-name="NewTV功夫" tvg-logo="https://iptv.yang-1989.xyz/logo/NewTV功夫.webp" group-title="mytvsuper",NewTV 功夫
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=d3bc816e5f79917c667c3cf3ab29d74f:64ea95796ef6fbb90050854a694b72fd
-https://iptv.yang-1989.xyz/myTV/frckth.mpd
+https://iptv.yang-1989.xyz/myTV/8xzapu.mpd
 #EXTINF:-1 tvg-id="無線衛星新聞台" tvg-name="無線衛星新聞台" tvg-logo="https://iptv.yang-1989.xyz/logo/TVBS新聞.webp" group-title="mytvsuper",無線衛星新聞台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=73aaeb9e84db423627018017059e0f9d:34148a56250459383f7ef7369073bf39
-https://iptv.yang-1989.xyz/myTV/hfrjna.mpd
+https://iptv.yang-1989.xyz/myTV/hm2e3u.mpd
 #EXTINF:-1 tvg-id="亞洲新聞台" tvg-name="亞洲新聞台" tvg-logo="https://iptv.yang-1989.xyz/logo/CNA.webp" group-title="mytvsuper",亞洲新聞台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=ddc7bb2603628134334919a0d7327d1d:a5fcd8bb852371faedd13b684f5adede
-https://iptv.yang-1989.xyz/myTV/rqvs8k.mpd
+https://iptv.yang-1989.xyz/myTV/nrf6cs.mpd
 #EXTINF:-1 tvg-id="半島電視台英語頻道" tvg-name="半島電視台英語頻道" tvg-logo="https://iptv.yang-1989.xyz/logo/半島國際新聞台.webp" group-title="mytvsuper",半島電視台英語頻道
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=80c76105d3ae35dfe25f939d1fb83383:6d76e7ba039773bced47d78e6de4fcf0
-https://iptv.yang-1989.xyz/myTV/cfjrwf.mpd
+https://iptv.yang-1989.xyz/myTV/pqm6fn.mpd
 #EXTINF:-1 tvg-id="France 24" tvg-name="France 24" tvg-logo="https://iptv.yang-1989.xyz/logo/France%2024.webp" group-title="mytvsuper",France 24
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=2d4f6b8755a918d2126a2ee78791cf0b:c392acc1a1a070d2bcdf518d99d88406
-https://iptv.yang-1989.xyz/myTV/w6z45f.mpd
+https://iptv.yang-1989.xyz/myTV/xhk4vk.mpd
 #EXTINF:-1 tvg-id="DW" tvg-name="DW" tvg-logo="https://iptv.yang-1989.xyz/logo/DW.webp" group-title="mytvsuper",DW
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=2bb557c09dfc01a27ab81778913f2a10:d00ca6eb9a83ffde846324109fb445ba
-https://iptv.yang-1989.xyz/myTV/euh4m6.mpd
+https://iptv.yang-1989.xyz/myTV/d8x7x8.mpd
 #EXTINF:-1 tvg-id="NHK World-Japan" tvg-name="NHK World-Japan" tvg-logo="https://iptv.yang-1989.xyz/logo/NHK%20World-Japan.webp" group-title="mytvsuper",NHK World Japan
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=9c2ecde1c31185ab61ed4689b87ae332:54895a656e053a73b39882e7a56d642b
-https://iptv.yang-1989.xyz/myTV/dbwfm3.mpd
+https://iptv.yang-1989.xyz/myTV/yvxsb8.mpd
 #EXTINF:-1 tvg-id="Arirang TV" tvg-name="Arirang TV" tvg-logo="https://iptv.yang-1989.xyz/logo/Arirang%20TV.webp" group-title="mytvsuper",Arirang TV
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=f3ae14e72f585eaf14b18d8d9515d43f:ce0e375c3966263877078aadd815742e
-https://iptv.yang-1989.xyz/myTV/vezvwy.mpd
+https://iptv.yang-1989.xyz/myTV/8wyms7.mpd
 #EXTINF:-1 tvg-id="NewsWorld" tvg-name="NewsWorld" tvg-logo="https://iptv.yang-1989.xyz/logo/NewsWorld.webp" group-title="mytvsuper",NewsWorld
-https://iptv.yang-1989.xyz/myTV/uendhd.m3u8
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
+https://iptv.yang-1989.xyz/myTV/f8uyse.m3u8
 #EXTINF:-1 tvg-id="The Indonesia Channel" tvg-name="The Indonesia Channel" tvg-logo="https://iptv.yang-1989.xyz/logo/The%20Indonesia%20Channel.webp" group-title="mytvsuper",The Indonesia Channel
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=5423a982f9b417dad069478d71ea68c1:2e455eab6685c37ef443b1414c7332a5
-https://iptv.yang-1989.xyz/myTV/4e443g.mpd
+https://iptv.yang-1989.xyz/myTV/tvkfpn.mpd
 #EXTINF:-1 tvg-id="myTV SUPER直播足球2台" tvg-name="myTV SUPER直播足球2台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",myTV SUPER直播足球2台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=024f2733fb9afad23490149c601ce47c:034db34d56263c79c7f41448f2a6cfc1
-https://iptv.yang-1989.xyz/myTV/msgvyn.mpd
+https://iptv.yang-1989.xyz/myTV/2bm87t.mpd
 #EXTINF:-1 tvg-id="myTV SUPER直播足球3台" tvg-name="myTV SUPER直播足球3台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",myTV SUPER直播足球3台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=84f456002b780253dab5534e9713323c:65aeb769264f41037cec607813e91bae
-https://iptv.yang-1989.xyz/myTV/xxn5ra.mpd
+https://iptv.yang-1989.xyz/myTV/2jds6j.mpd
 #EXTINF:-1 tvg-id="myTV SUPER直播足球4台" tvg-name="myTV SUPER直播足球4台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",myTV SUPER直播足球4台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=848d6d82c14ffd12adf4a7b49afdc978:3221125831a2f980139c34b35def3b0d
-https://iptv.yang-1989.xyz/myTV/5skfd9.mpd
+https://iptv.yang-1989.xyz/myTV/t7ahv3.mpd
 #EXTINF:-1 tvg-id="myTV SUPER直播足球5台" tvg-name="myTV SUPER直播足球5台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",myTV SUPER直播足球5台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=54700d7a381b80ae395a312e03a9abeb:7c68d289628867bf691b42e90a50d349
-https://iptv.yang-1989.xyz/myTV/ujetfz.mpd
+https://iptv.yang-1989.xyz/myTV/ypezqv.mpd
 #EXTINF:-1 tvg-id="myTV SUPER直播足球6台" tvg-name="myTV SUPER直播足球6台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",myTV SUPER直播足球6台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=e069fc056280e4caa7d0ffb99024c05a:d3693103f232f28b4781bbc7e499c43a
-https://iptv.yang-1989.xyz/myTV/q28m9s.mpd
+https://iptv.yang-1989.xyz/myTV/hxhnrr.mpd
 #EXTINF:-1 tvg-id="myTV SUPER直播足球7台" tvg-name="myTV SUPER直播足球7台" tvg-logo="https://iptv.yang-1989.xyz/logo/myTV%20SUPER.webp" group-title="mytvsuper",myTV SUPER直播足球7台
+#KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=okhttp/3.8.1
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=okhttp/3.8.1
+#EXTVLCOPT:http-user-agent=okhttp/3.8.1
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=69a81a757b16a3d431d4365d81f07f07:292f2fdc2002e8346cd2c18af4a3a4bc
-https://iptv.yang-1989.xyz/myTV/n59qgv.mpd
-
+https://iptv.yang-1989.xyz/myTV/rkzzb5.mpd
 
 
 
