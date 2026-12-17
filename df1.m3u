@@ -7218,7 +7218,7 @@ http://127.0.0.1:8081/shanghaijiaoyu.php?id=setv
 #EXTINF:-1   tvg-id=""    tvg-logo=""   tvg-name=""    group-title="地方",shanghai eye
 http://127.0.0.1:8081/shanghaieye.php
 
-#EXTINF:-1   tvg-id="浦東電視台"    tvg-logo=""   tvg-name="浦東電視台"    group-title="地方",浦東電視台
+#EXTINF:-1   tvg-id="浦東電視台直播"    tvg-logo=""   tvg-name="浦東電視台直播"    group-title="地方",浦東電視台
 
 http://127.0.0.1:8081/pudong.php
 
