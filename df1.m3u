@@ -1197,6 +1197,18 @@ http://127.0.0.1:8081/zgst.php?id=gd4k
 http://127.0.0.1:8081/zgst.php?id=sc4k
 #EXTINF:-1  tvg-id="深圳衛視" tvg-name="深圳衛視" tvg-logo="https://epg.v1.mk/logo/深圳衛視.png" group-title="4K",深圳衛視4K
 http://127.0.0.1:8081/zgst.php?id=sz4k
+#EXTINF:-1  tvg-id="天津衛視" tvg-name="天津衛視" tvg-logo="https://epg.v1.mk/logo/天津衛視.png" group-title="4K",天津衛視4K
+http://127.0.0.1:8081/zgst.php?id=tj4k
+#EXTINF:-1  tvg-id="遼寧衛視" tvg-name="遼寧衛視" tvg-logo="https://epg.v1.mk/logo/遼寧衛視.png" group-title="4K",遼寧衛視4K
+http://127.0.0.1:8081/zgst.php?id=ln4k
+
+#EXTINF:-1  tvg-id="重慶衛視" tvg-name="重慶衛視" tvg-logo="https://epg.v1.mk/logo/重慶衛視.png" group-title="4K",重慶衛視4K
+http://127.0.0.1:8081/zgst.php?id=cq4k
+#EXTINF:-1  tvg-id="貴州衛視" tvg-name="貴州衛視" tvg-logo="https://epg.v1.mk/logo/貴州衛視.png" group-title="4K",貴州衛視4K
+http://127.0.0.1:8081/zgst.php?id=gz4k
+#EXTINF:-1  tvg-id="江西衛視" tvg-name="江西衛視" tvg-logo="https://epg.v1.mk/logo/江西衛視.png" group-title="4K",江西衛視4K
+http://127.0.0.1:8081/zgst.php?id=jx4k
+
 
 #EXTINF:-1   tvg-id="LOVE NATURE有线"   tvg-name="LOVE NATURE有线"    tvg-logo=""    group-title="4K",love nature 4K
 https://pb-ehs1glsha1juy.akamaized.net/Love_Nature_4K.m3u8
