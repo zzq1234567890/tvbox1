@@ -1182,7 +1182,8 @@ http://127.0.0.1:8081/shandong1.php?id=1
 http://127.0.0.1:8081/zgst.php?id=btv4k
 #EXTINF:-1  tvg-id="東方衛視" tvg-name="東方衛視" tvg-logo="https://epg.v1.mk/logo/東方衛視.png" group-title="4K",東方衛視4K
 http://127.0.0.1:8081/zgst.php?id=sh4k
-#EXTINF:-1  tvg-id="江蘇衛視" tvg-name="江蘇衛視" tvg-logo="https://epg.v1.mk/logo/山東衛視.png" group-title="4K",江蘇衛視4K
+#EXTINF:-1  tvg-id="江蘇衛視" tvg-name="江蘇衛視" tvg-logo="https://epg.v1.mk/logo/江蘇衛視.png" group-title="4K",江蘇衛視4K
+
 http://127.0.0.1:8081/zgst.php?id=js4k
 #EXTINF:-1  tvg-id="浙江衛視" tvg-name="浙江衛視" tvg-logo="https://epg.v1.mk/logo/浙江衛視.png" group-title="4K",浙江衛視4K
 http://127.0.0.1:8081/zgst.php?id=zj4k
@@ -1215,7 +1216,8 @@ http://127.0.0.1:8081/zgst.php?id=jx4k
 http://127.0.0.1:8081/zgst1.php?id=btv4k
 #EXTINF:-1  tvg-id="東方衛視" tvg-name="東方衛視" tvg-logo="https://epg.v1.mk/logo/東方衛視.png" group-title="4K",東方衛視4K
 http://127.0.0.1:8081/zgst1.php?id=sh4k
-#EXTINF:-1  tvg-id="江蘇衛視" tvg-name="江蘇衛視" tvg-logo="https://epg.v1.mk/logo/山東衛視.png" group-title="4K",江蘇衛視4K
+#EXTINF:-1  tvg-id="江蘇衛視" tvg-name="江蘇衛視" tvg-logo="https://epg.v1.mk/logo/江蘇衛視.png" group-title="4K",江蘇衛視4K
+
 http://127.0.0.1:8081/zgst1.php?id=js4k
 #EXTINF:-1  tvg-id="浙江衛視" tvg-name="浙江衛視" tvg-logo="https://epg.v1.mk/logo/浙江衛視.png" group-title="4K",浙江衛視4K
 http://127.0.0.1:8081/zgst1.php?id=zj4k
