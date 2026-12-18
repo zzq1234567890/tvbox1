@@ -8096,10 +8096,10 @@ http://127.0.0.1:8081/wedotvm3u.php?id=83
 http://127.0.0.1:8081/wedotvm3u.php?id=430
 
 #EXTINF:-1 tvg-id="wedotv Movies" tvg-name="wedotv Movies" tvg-logo="https://cdn-01.watch4.com/01/1742206825_wedotv-movies-asia_white_logo.png" group-title="Wedotv",wedotv Movies
-http://127.0.0.1:8081/wedotvm3u.php?id=220
+http://127.0.0.1:8081/wedotvapp.php?id=220
 
 #EXTINF:-1 tvg-id="wedotv Sports" tvg-name="wedotv Sports" tvg-logo="https://cdn-01.watch4.com/01/1742393080_wedotv-sports-asia_white_logo.png" group-title="Wedotv",wedotv Sports
-http://127.0.0.1:8081/wedotvm3u.php?id=222
+http://127.0.0.1:8081/wedotvapp.php?id=222
 
 #EXTINF:-1 tvg-id="1 + 1 Travel" tvg-name="1 + 1 Travel" tvg-logo="https://cdn-01.watch4.com/01/1749205180_1-1-travel_white_logo.png" group-title="Wedotv",1 + 1 Travel
 http://127.0.0.1:8081/wedotvm3u.php?id=240
