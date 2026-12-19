@@ -8012,88 +8012,88 @@ http://127.0.0.1:8081/xinjiang.php?id=xjse
 
 
 #EXTINF:-1 tvg-id="wedotv Big Stories" tvg-name="wedotv Big Stories" tvg-logo="https://cdn-01.watch4.com/01/1720621952_wedobigdocs_white_logo.png" group-title="Wedotv",wedotv Big Stories
-http://127.0.0.1:8081/wedotvm3u.php?id=4
+http://127.0.0.1:8081/wedotvapp.php?id=4
 
 #EXTINF:-1 tvg-id="Legacy" tvg-name="Legacy" tvg-logo="https://cdn-01.watch4.com/01/1769770686_legacy_white_logo.png" group-title="Wedotv",Legacy
-http://127.0.0.1:8081/wedotvm3u.php?id=378
+http://127.0.0.1:8081/wedotvapp.php?id=378
 
 #EXTINF:-1 tvg-id="wedotv Amor" tvg-name="wedotv Amor" tvg-logo="https://cdn-01.watch4.com/01/1720621000_wedo-amor_white_logo.png" group-title="Wedotv",wedotv Amor
-http://127.0.0.1:8081/wedotvm3u.php?id=66
+http://127.0.0.1:8081/wedotvapp.php?id=66
 
 #EXTINF:-1 tvg-id="time2Rlx" tvg-name="time2Rlx" tvg-logo="https://cdn-01.watch4.com/01/1742400187_time2rlx_white_logo.png" group-title="Wedotv",time2Rlx
-http://127.0.0.1:8081/wedotvm3u.php?id=226
+http://127.0.0.1:8081/wedotvapp.php?id=226
 
 #EXTINF:-1 tvg-id="wedotv Cars" tvg-name="wedotv Cars" tvg-logo="https://cdn-01.watch4.com/01/1784890526_wedotv-cars_white_logo.png" group-title="Wedotv",wedotv Cars
-http://127.0.0.1:8081/wedotvm3u.php?id=403
+http://127.0.0.1:8081/wedotvapp.php?id=403
 
 #EXTINF:-1 tvg-id="Glory Kickboxing" tvg-name="Glory Kickboxing" tvg-logo="https://cdn-01.watch4.com/01/1736155176_glory-kickboxing_white_logo.png" group-title="Wedotv",Glory Kickboxing
-http://127.0.0.1:8081/wedotvm3u.php?id=206
+http://127.0.0.1:8081/wedotvapp.php?id=206
 
 #EXTINF:-1 tvg-id="5-Minute Crafts" tvg-name="5-Minute Crafts" tvg-logo="https://cdn-01.watch4.com/01/1718980392_5-minute-crafts_white_logo.png" group-title="Wedotv",5-Minute Crafts
-http://127.0.0.1:8081/wedotvm3u.php?id=107
+http://127.0.0.1:8081/wedotvapp.php?id=107
 
 #EXTINF:-1 tvg-id="AWE Plus" tvg-name="AWE Plus" tvg-logo="https://cdn-01.watch4.com/01/1740403867_awe-plus_white_logo.png" group-title="Wedotv",AWE Plus
-http://127.0.0.1:8081/wedotvm3u.php?id=218
+http://127.0.0.1:8081/wedotvapp.php?id=218
 
 #EXTINF:-1 tvg-id="BRAT TV" tvg-name="BRAT TV" tvg-logo="https://cdn-01.watch4.com/01/1720624007_brat-tv_white_logo.png" group-title="Wedotv",BRAT TV
-http://127.0.0.1:8081/wedotvm3u.php?id=132
+http://127.0.0.1:8081/wedotvapp.php?id=132
 
 #EXTINF:-1 tvg-id="DayStar" tvg-name="DayStar" tvg-logo="https://cdn-01.watch4.com/01/1749818286_daystar_white_logo.png" group-title="Wedotv",DayStar
-http://127.0.0.1:8081/wedotvm3u.php?id=242
+http://127.0.0.1:8081/wedotvapp.php?id=242
 
 #EXTINF:-1 tvg-id="DayStar ES" tvg-name="DayStar ES" tvg-logo="https://cdn-01.watch4.com/01/1750164913_daystar-es_white_logo.png" group-title="Wedotv",DayStar ES
-http://127.0.0.1:8081/wedotvm3u.php?id=241
+http://127.0.0.1:8081/wedotvapp.php?id=241
 
 #EXTINF:-1 tvg-id="China Travel" tvg-name="China Travel" tvg-logo="https://cdn-01.watch4.com/01/1788335719_china-travel_white_logo.png" group-title="Wedotv",China Travel
-http://127.0.0.1:8081/wedotvm3u.php?id=426
+http://127.0.0.1:8081/wedotvapp.php?id=426
 
 #EXTINF:-1 tvg-id="Discovering China" tvg-name="Discovering China" tvg-logo="https://cdn-01.watch4.com/01/1788336620_discovering-china_white_logo.png" group-title="Wedotv",Discovering China
-http://127.0.0.1:8081/wedotvm3u.php?id=428
+http://127.0.0.1:8081/wedotvapp.php?id=428
 
 #EXTINF:-1 tvg-id="NTD" tvg-name="NTD" tvg-logo="https://cdn-01.watch4.com/01/1718617508_ntd_white_logo.png" group-title="Wedotv",NTD
-http://127.0.0.1:8081/wedotvm3u.php?id=105
+http://127.0.0.1:8081/wedotvapp.php?id=105
 
 #EXTINF:-1 tvg-id="OAN Plus" tvg-name="OAN Plus" tvg-logo="https://cdn-01.watch4.com/01/1725269690_oan-plus_white_logo.png" group-title="Wedotv",OAN Plus
-http://127.0.0.1:8081/wedotvm3u.php?id=186
+http://127.0.0.1:8081/wedotvapp.php?id=186
 
 #EXTINF:-1 tvg-id="World Poker Tour" tvg-name="World Poker Tour" tvg-logo="https://cdn-01.watch4.com/01/1743069127_world-poker-tour_white_logo.png" group-title="Wedotv",World Poker Tour
-http://127.0.0.1:8081/wedotvm3u.php?id=228
+http://127.0.0.1:8081/wedotvapp.php?id=228
 
 #EXTINF:-1 tvg-id="Movie Music by Stingray" tvg-name="Movie Music by Stingray" tvg-logo="https://cdn-01.watch4.com/01/1762781812_stingray-movie-music_white_logo.png" group-title="Wedotv",Movie Music by Stingray
-http://127.0.0.1:8081/wedotvm3u.php?id=278
+http://127.0.0.1:8081/wedotvapp.php?id=278
 
 #EXTINF:-1 tvg-id="Piel Salvaje" tvg-name="Piel Salvaje" tvg-logo="https://cdn-01.watch4.com/01/1756289994_piel-salvaje_white_logo.png" group-title="Wedotv",Piel Salvaje
-http://127.0.0.1:8081/wedotvm3u.php?id=262
+http://127.0.0.1:8081/wedotvapp.php?id=262
 
 #EXTINF:-1 tvg-id="Stingray Classica" tvg-name="Stingray Classica" tvg-logo="https://cdn-01.watch4.com/01/1762781083_stingray-classica_white_logo.png" group-title="Wedotv",Stingray Classica
-http://127.0.0.1:8081/wedotvm3u.php?id=274
+http://127.0.0.1:8081/wedotvapp.php?id=274
 
 #EXTINF:-1 tvg-id="Stingray DJAZZ" tvg-name="Stingray DJAZZ" tvg-logo="https://cdn-01.watch4.com/01/1762780461_stingray-djazz_white_logo.png" group-title="Wedotv",Stingray DJAZZ
-http://127.0.0.1:8081/wedotvm3u.php?id=272
+http://127.0.0.1:8081/wedotvapp.php?id=272
 
 #EXTINF:-1 tvg-id="Stingray Naturescape" tvg-name="Stingray Naturescape" tvg-logo="https://cdn-01.watch4.com/01/1762782133_stingray-naturescape_white_logo.png" group-title="Wedotv",Stingray Naturescape
-http://127.0.0.1:8081/wedotvm3u.php?id=280
+http://127.0.0.1:8081/wedotvapp.php?id=280
 
 #EXTINF:-1 tvg-id="Stingray Qello Concerts" tvg-name="Stingray Qello Concerts" tvg-logo="https://cdn-01.watch4.com/01/1762781459_stingray-qello-concerts_white_logo.png" group-title="Wedotv",Stingray Qello Concerts
-http://127.0.0.1:8081/wedotvm3u.php?id=276
+http://127.0.0.1:8081/wedotvapp.php?id=276
 
 #EXTINF:-1 tvg-id="ZenLIFE by Stingray" tvg-name="ZenLIFE by Stingray" tvg-logo="https://cdn-01.watch4.com/01/1762779664_zenlife-stingray_white_logo.png" group-title="Wedotv",ZenLIFE by Stingray
-http://127.0.0.1:8081/wedotvm3u.php?id=270
+http://127.0.0.1:8081/wedotvapp.php?id=270
 
 #EXTINF:-1 tvg-id="InTrouble" tvg-name="InTrouble" tvg-logo="https://cdn-01.watch4.com/01/1771604408_in-trouble-worldwide_white_logo.png" group-title="Wedotv",InTrouble
-http://127.0.0.1:8081/wedotvm3u.php?id=398
+http://127.0.0.1:8081/wedotvapp.php?id=398
 
 #EXTINF:-1 tvg-id="SkytopTV" tvg-name="SkytopTV" tvg-logo="https://cdn-01.watch4.com/01/1772030564_skytoptv-wordwide_white_logo.png" group-title="Wedotv",SkytopTV
-http://127.0.0.1:8081/wedotvm3u.php?id=402
+http://127.0.0.1:8081/wedotvapp.php?id=402
 
 #EXTINF:-1 tvg-id="IRONBOAR" tvg-name="IRONBOAR" tvg-logo="https://cdn-01.watch4.com/01/1796114488_IRONBOAR_white_logo.png" group-title="Wedotv",IRONBOAR
-http://127.0.0.1:8081/wedotvm3u.php?id=256
+http://127.0.0.1:8081/wedotvapp.php?id=256
 
 #EXTINF:-1 tvg-id="The Preview Channel" tvg-name="The Preview Channel" tvg-logo="https://cdn-01.watch4.com/01/1718025634_the-preview-channel_white_logo.png" group-title="Wedotv",The Preview Channel
-http://127.0.0.1:8081/wedotvm3u.php?id=83
+http://127.0.0.1:8081/wedotvapp.php?id=83
 
 #EXTINF:-1 tvg-id="wedotv Get Factual" tvg-name="wedotv Get Factual" tvg-logo="https://cdn-01.watch4.com/01/1793112230_wedotv-get-factual_white_logo.png" group-title="Wedotv",wedotv Get Factual
-http://127.0.0.1:8081/wedotvm3u.php?id=430
+http://127.0.0.1:8081/wedotvapp.php?id=430
 
 #EXTINF:-1 tvg-id="wedotv Movies" tvg-name="wedotv Movies" tvg-logo="https://cdn-01.watch4.com/01/1742206825_wedotv-movies-asia_white_logo.png" group-title="Wedotv",wedotv Movies
 http://127.0.0.1:8081/wedotvapp.php?id=220
@@ -8102,10 +8102,10 @@ http://127.0.0.1:8081/wedotvapp.php?id=220
 http://127.0.0.1:8081/wedotvapp.php?id=222
 
 #EXTINF:-1 tvg-id="1 + 1 Travel" tvg-name="1 + 1 Travel" tvg-logo="https://cdn-01.watch4.com/01/1749205180_1-1-travel_white_logo.png" group-title="Wedotv",1 + 1 Travel
-http://127.0.0.1:8081/wedotvm3u.php?id=240
+http://127.0.0.1:8081/wedotvapp.php?id=240
 
 #EXTINF:-1 tvg-id="1 + 1 News" tvg-name="1 + 1 News" tvg-logo="https://cdn-01.watch4.com/01/1749204530_1-1-news_white_logo.png" group-title="Wedotv",1 + 1 News
-http://127.0.0.1:8081/wedotvm3u.php?id=238
+http://127.0.0.1:8081/wedotvapp.php?id=238
 
 
 #EXTINF:-1      group-title="美國"    tvg-logo="https://i.imgur.com/CMANZWk.png",23 ABC Bakersfield CA (KERO) (720p)
