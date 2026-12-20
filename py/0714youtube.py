@@ -1,8 +1,10 @@
 #coding=utf-8
 #!/usr/bin/python
 """
-YouTube 插件 - 基于 yt-dlp 核心逻辑重构（点播画质修复版）
-修复: 调整客户端顺序优先WEB/ANDROID，增强高度解析，确保高画质
+YouTube 插件 - OK影视/TVBox 播放修复版
+修复: JSInterpreter 原为空壳导致 WEB cipher/n 参数无法解密、返回坏 URL;
+改为 IOS HLS / ANDROID_VR·ANDROID plain muxed 优先, 跳过 cipher 格式,
+不再优先本地 MPD 代理; header 不带 Cookie; localProxy 返回格式修正。
 """
 import re
 import os
@@ -65,8 +67,12 @@ class YouTubeIE:
 
         try:
             watch_url = f'https://www.youtube.com/watch?v={video_id}'
-            page = self._fetch_page(watch_url)
-            ytcfg, player_response, player_url = self._parse_page(page)
+            try:
+                page = self._fetch_page(watch_url)
+                ytcfg, player_response, player_url = self._parse_page(page)
+            except Exception as e:
+                debug_log('watch page failed, api only', repr(e))
+                ytcfg, player_response, player_url = {}, {}, ''
             
             api_key = ytcfg.get('INNERTUBE_API_KEY') or 'AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8'
             visitor_data = ytcfg.get('VISITOR_DATA')
@@ -102,14 +108,21 @@ class YouTubeIE:
                 streaming = resp.get('streamingData', {})
                 hls = streaming.get('hlsManifestUrl')
                 dash = streaming.get('dashManifestUrl')
-                if hls or dash:
-                    live_manifest = {'hls': hls, 'dash': dash}
+                # HLS 优先且不被后续 DASH 覆盖 (IOS 客户端给 HLS, ExoPlayer 可直接播)
+                if hls and not (live_manifest and live_manifest.get('hls')):
+                    live_manifest = {'hls': hls, 'dash': dash, 'client': resp.get('_client_name', '')}
+                elif dash and not live_manifest:
+                    live_manifest = {'hls': None, 'dash': dash, 'client': resp.get('_client_name', '')}
                 raw_formats = streaming.get('formats', []) + streaming.get('adaptiveFormats', [])
                 for fmt in raw_formats:
                     norm = self._normalize_format(fmt, player_url)
                     if norm and norm.get('url'):
-                        if not any(f.get('itag') == norm.get('itag') for f in formats):
+                        norm['client'] = resp.get('_client_name', '')
+                        old = next((f for f in formats if f.get('itag') == norm.get('itag')), None)
+                        if old is None:
                             formats.append(norm)
+                        elif norm.get('plain') and not old.get('plain'):
+                            formats[formats.index(old)] = norm
 
             if not formats and not live_manifest:
                 raise Exception('No stream found')
@@ -213,44 +226,35 @@ class YouTubeIE:
         return None
 
     def _call_player_api(self, video_id, api_key, context, referer, visitor_data, is_live):
-        # ===== 修复点：调整客户端顺序，WEB 和 ANDROID 优先 =====
+        # 修复: IOS 给 HLS 清单, ANDROID_VR/ANDROID 给 plain URL, 均无需 sig/n 解密;
+        # WEB 格式多为 signatureCipher 且 JSInterpreter 为空壳, 放最后且其 cipher 格式会被跳过
         clients = [
-            # 首选 WEB 客户端（通常返回全部格式）
-            {'name': 'WEB', 'version': '2.20260121.09.00', 'ua': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'},
-            {'name': 'ANDROID', 'version': '21.02.35', 'ua': 'com.google.android.youtube/21.02.35 (Linux; U; Android 11) gzip'},
-            {'name': 'IOS', 'version': '21.02.3', 'ua': 'com.google.ios.youtube/21.02.3 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X)'},
-            {'name': 'MWEB', 'version': '2.20260115.01.00', 'ua': 'Mozilla/5.0 (iPad; CPU OS 16_7_10 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1,gzip(gfe)'},
-            {'name': 'ANDROID_VR', 'version': '1.65.10', 'ua': 'com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip'},
-            {'name': 'WEB_EMBEDDED_PLAYER', 'version': '1.20260120.00.00', 'ua': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'},
-            {'name': 'WEB_REMIX', 'version': '1.20260120.00.00', 'ua': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'},
-            # TV 客户端放最后（仅用于直播或备选）
-            {'name': 'TVHTML5', 'version': '7.20240220.00.00', 'ua': 'Mozilla/5.0 (Chromecast)'},
-            {'name': 'TV', 'version': '1.20260120.00.00', 'ua': 'Mozilla/5.0 (Chromecast)'},
+            {'name': 'IOS', 'version': '20.10.4', 'ua': 'com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X)', 'key': 'AIzaSyB-63vPrdThhKuerbB2N_l7Kwwcxj6yUAc', 'extra': {'deviceModel': 'iPhone16,2'}},
+            {'name': 'ANDROID_VR', 'version': '1.65.10', 'ua': 'com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip', 'key': 'AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yT9w', 'extra': {'androidSdkVersion': 32, 'deviceMake': 'Oculus', 'deviceModel': 'Quest 3'}},
+            {'name': 'ANDROID', 'version': '20.10.38', 'ua': 'com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip', 'key': 'AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yT9w', 'extra': {'androidSdkVersion': 30}},
+            {'name': 'TVHTML5', 'version': '7.20250305.19.00', 'ua': 'Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) AppleWebkit/538.1 (KHTML, like Gecko) SamsungBrowser/4.0 TV Safari/538.1', 'key': api_key, 'extra': {}},
+            {'name': 'MWEB', 'version': '2.20250305.01.00', 'ua': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', 'key': api_key, 'extra': {}},
+            {'name': 'WEB', 'version': '2.20250305.01.00', 'ua': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36', 'key': api_key, 'extra': {}},
         ]
-        if is_live:
-            # 直播时 TV 客户端放前面
-            clients.insert(0, {'name': 'TV', 'version': '1.20260120.00.00', 'ua': 'Mozilla/5.0 (Chromecast)'})
-            clients.insert(1, {'name': 'TVHTML5', 'version': '7.20240220.00.00', 'ua': 'Mozilla/5.0 (Chromecast)'})
-
         results = []
         for client in clients:
             try:
                 payload = {
                     'context': {
-                        'client': {
+                        'client': dict({
                             'clientName': client['name'],
                             'clientVersion': client['version'],
-                            'hl': 'en',
-                            'gl': 'US',
+                            'hl': 'zh-TW',
+                            'gl': 'TW',
                             'userAgent': client['ua']
-                        }
+                        }, **client.get('extra', {}))
                     },
                     'videoId': video_id,
                     'playbackContext': {'contentPlaybackContext': {'html5Preference': 'HTML5_PREF_WANTS'}},
                     'contentCheckOk': True,
                     'racyCheckOk': True,
                 }
-                url = f'https://www.youtube.com/youtubei/v1/player?key={api_key}&prettyPrint=false'
+                url = f"https://www.youtube.com/youtubei/v1/player?key={client.get('key') or api_key}&prettyPrint=false"
                 headers = {
                     'Referer': referer,
                     'X-YouTube-Client-Name': str(self._client_name_id(client['name'])),
@@ -266,6 +270,10 @@ class YouTubeIE:
                     data['_client_name'] = client['name']
                     results.append(data)
                     debug_log(f'API client {client["name"]} success')
+                    sd = data['streamingData']
+                    plain_muxed = any(f.get('url') for f in sd.get('formats', []))
+                    if sd.get('hlsManifestUrl') or plain_muxed:
+                        break  # 已有可直接播放的 HLS/muxed, 不再请求其余客户端
             except Exception as e:
                 debug_log(f'API client {client["name"]} failed', str(e))
                 continue
@@ -282,20 +290,19 @@ class YouTubeIE:
     def _normalize_format(self, fmt, player_url):
         url = fmt.get('url')
         if not url:
-            cipher = fmt.get('signatureCipher') or fmt.get('cipher')
-            if cipher:
-                url = self._decrypt_signature(cipher, player_url)
-        if not url:
+            # signatureCipher 需 JS 解释器解密 sig+n, 本插件无此实现;
+            # 原代码把未解密的 sig 拼回去必然 403, 直接跳过, 改用 plain 客户端格式
             return None
-        url = self._decrypt_nsig(url, player_url)
-        if not url:
-            return None
+        # n 参数保持原样: 删除会限速/失效, plain 客户端 URL 可直接播放
 
         mime = fmt.get('mimeType', '')
         codecs = re.search(r'codecs="([^"]+)"', mime)
         codecs = codecs.group(1) if codecs else ''
-        has_video = mime.startswith('video/') or any(x in codecs for x in ('avc', 'vp9', 'av01', 'h264'))
+        codec_list = [c.strip() for c in codecs.split(',') if c.strip()]
+        has_video = mime.startswith('video/') and any(x in codecs for x in ('avc', 'vp9', 'vp09', 'av01'))
         has_audio = mime.startswith('audio/') or any(x in codecs for x in ('mp4a', 'opus', 'vorbis'))
+        if mime.startswith('video/') and not has_video:
+            has_video = True
         
         # 修复点：从 quality 中提取高度
         height = fmt.get('height', 0)
@@ -319,9 +326,10 @@ class YouTubeIE:
             'indexRange': fmt.get('indexRange', {}),
             'codecs': codecs,
             'quality': fmt.get('qualityLabel') or fmt.get('quality'),
-            'vcodec': codecs if has_video else 'none',
-            'acodec': codecs if has_audio else 'none',
-            'headers': fmt.get('http_headers', {}),
+            'vcodec': codec_list[0] if has_video and codec_list else ('video' if has_video else 'none'),
+            'acodec': (codec_list[-1] if len(codec_list) > 1 else codec_list[0]) if has_audio and codec_list else ('audio' if has_audio else 'none'),
+            'plain': True,
+            'headers': {},
         }
 
     def _decrypt_signature(self, cipher, player_url):
@@ -430,7 +438,11 @@ class YouTubeIE:
             # 尝试包含所有视频格式（包括渐进式）
             videos = [f for f in formats if f.get('vcodec') != 'none']
         if codec_filter:
-            videos = [f for f in videos if codec_filter in f.get('codecs', '').lower()]
+            alias = {'h264': 'avc', 'av1': 'av01', 'vp9': 'vp9'}
+            needle = alias.get(codec_filter, codec_filter)
+            filtered = [f for f in videos if needle in f.get('codecs', '').lower() or (needle == 'vp9' and 'vp09' in f.get('codecs', '').lower())]
+            if filtered:
+                videos = filtered
         # 按分辨率降序，若 height 为0则尝试从 quality 提取
         videos.sort(key=lambda f: (int(f.get('height', 0)), int(f.get('bitrate', 0))), reverse=True)
         if videos:
@@ -586,37 +598,13 @@ class Spider(Spider):
         video_id = did[0]
         title = self._get_video_title(video_id)
         safe_title = self._safe_title(title)
-        try:
-            data = self.yt.extract(video_id)
-            formats = data['formats']
-            codec_groups = {}
-            for fmt in formats:
-                if fmt.get('vcodec') == 'none':
-                    continue
-                codec = fmt.get('codecs', '').lower()
-                if 'avc' in codec or 'h264' in codec:
-                    ct = 'h264'
-                elif 'vp9' in codec or 'vp09' in codec:
-                    ct = 'vp9'
-                elif 'av01' in codec:
-                    ct = 'av1'
-                else:
-                    ct = 'other'
-                codec_groups.setdefault(ct, []).append(fmt)
-            play_sources = []
-            play_urls = []
-            for ct, fmts in codec_groups.items():
-                fmts.sort(key=lambda f: int(f.get('height', 0)), reverse=True)
-                best = fmts[0]
-                h = int(best.get('height', 0))
-                is_hdr = self.yt._is_hdr(best)
-                label = f'{h}p {ct.upper()} {"HDR" if is_hdr else "SDR"}'
-                quality = 'hdr' if is_hdr else 'best'
-                play_sources.append(label)
-                play_urls.append(f'{safe_title} {label}${video_id}@{quality}_{ct}')
-        except Exception:
-            play_sources = ['SDR', 'HDR']
-            play_urls = [f'{safe_title} SDR${video_id}@best_h264', f'{safe_title} HDR${video_id}@hdr_h264']
+        # 線路與 playerContent 的 quality token 對應; 不在詳情頁預提取(慢且易失敗)
+        play_sources = ['自動', 'MP4', 'DASH高清']
+        play_urls = [
+            f'{safe_title}${video_id}@auto',
+            f'{safe_title}${video_id}@mp4',
+            f'{safe_title}${video_id}@dash',
+        ]
         vod = {
             'vod_id': video_id,
             'vod_name': title,
@@ -626,87 +614,70 @@ class Spider(Spider):
         }
         return {'list': [vod]}
 
+    def _play_header(self):
+        # googlevideo 只需 UA/Referer; 帶 Cookie/登入頭反而可能被拒
+        return {
+            'User-Agent': self.header.get('User-Agent', 'Mozilla/5.0'),
+            'Referer': 'https://www.youtube.com/',
+        }
+
     def playerContent(self, flag, pid, vipFlags):
         raw = pid.split('$')[-1]
         if '@' in raw:
-            parts = raw.rsplit('@', 1)
-            video_id, qc = parts[0], parts[1] if len(parts) > 1 else 'best'
-            if '_' in qc:
-                quality, codec_type = qc.split('_', 1)
-            else:
-                quality, codec_type = qc, None
+            video_id, quality = raw.rsplit('@', 1)
         else:
-            video_id, quality, codec_type = raw, 'best', None
-        if quality not in ('best', 'hdr', '4k', '2k', '1080p'):
-            quality = 'best'
-
+            video_id, quality = raw, 'auto'
+        # 相容舊版 token: best/hdr/xxx_h264 等一律映射
+        if quality.startswith('hdr') or quality.startswith('best') or '_' in quality:
+            quality = 'dash' if 'hdr' in quality else 'auto'
+        if quality not in ('auto', 'mp4', 'dash'):
+            quality = 'auto'
         try:
             data = self.yt.extract(video_id)
-            
-            manifest = data.get('live_manifest')
-            if manifest:
-                url = manifest.get('hls') or manifest.get('dash')
-                if url:
-                    debug_log('Bypassing proxy for live stream', url)
-                    return {
-                        'parse': 0,
-                        'jx': 0,
-                        'url': url,
-                        'header': self.header,
-                        'format': 'application/vnd.apple.mpegurl' if url.endswith('.m3u8') else 'application/dash+xml'
-                    }
+            header = self._play_header()
+            manifest = data.get('live_manifest') or {}
+            hls = manifest.get('hls')
+            progressive = [f for f in data['formats']
+                           if f.get('vcodec') != 'none' and f.get('acodec') != 'none'
+                           and 'mp4' in f.get('mimeType', '')]
+            progressive.sort(key=lambda f: (int(f.get('height', 0)), int(f.get('bitrate', 0))), reverse=True)
 
-            all_tracks = self.yt.choose_video_tracks(data['formats'], 'best', codec_filter=codec_type)
-            wanted = 'HDR' if quality == 'hdr' else 'SDR'
-            video_tracks = [t for t in all_tracks if t.get('track_name') == wanted]
-            if not video_tracks and all_tracks:
-                video_tracks = [all_tracks[0]]
-                
-            if video_tracks:
-                audio = self.yt.choose_audio(data['formats'])
-                if audio:
-                    cache_key = f'yt_mpd_{video_id}_{quality}_{codec_type or "none"}'
-                    self.setCache(cache_key, {
-                        'video_tracks': video_tracks,
-                        'audio_track': audio,
-                        'duration': data.get('duration', 0),
-                        'expires': time.time() + 300,
-                    })
-                    return {
-                        'parse': 0,
-                        'jx': 0,
-                        'url': f'http://127.0.0.1:9978/proxy?do=py&type=mpd&vid={video_id}&quality={quality}_{codec_type or "none"}',
-                        'format': 'application/dash+xml',
-                        'header': self.header
-                    }
-                else:
-                    playable = video_tracks[0]
-                    return {
-                        'parse': 0,
-                        'jx': 0,
-                        'url': playable['url'],
-                        'header': playable.get('headers', self.header)
-                    }
-
-            progressive = [f for f in data['formats'] if f.get('vcodec') != 'none' and f.get('acodec') != 'none']
+            # 1) 自動/直播: HLS 清單 (IOS 客戶端), OK影视/TVBox/影视仓 ExoPlayer 直接播, 自適應畫質
+            if quality == 'auto' and hls:
+                return {'parse': 0, 'jx': 0, 'url': hls, 'header': header,
+                        'format': 'application/x-mpegURL'}
+            # 2) MP4 線路或無 HLS: plain muxed mp4 (itag 22=720p / 18=360p)
+            if quality in ('auto', 'mp4') and progressive:
+                return {'parse': 0, 'jx': 0, 'url': progressive[0]['url'], 'header': header,
+                        'format': 'video/mp4'}
+            if hls and quality != 'dash':
+                return {'parse': 0, 'jx': 0, 'url': hls, 'header': header,
+                        'format': 'application/x-mpegURL'}
+            # 3) DASH高清: 僅 h264+aac 自適應軌經本地 MPD 代理 (部分殼不支援, 故放最後)
+            videos = [f for f in data['formats'] if f.get('vcodec') != 'none'
+                      and f.get('acodec') == 'none' and 'avc' in f.get('codecs', '')]
+            videos.sort(key=lambda f: (int(f.get('height', 0)), int(f.get('bitrate', 0))), reverse=True)
+            audio = self.yt.choose_audio(data['formats'])
+            if videos and audio:
+                cache_key = f'yt_mpd_{video_id}_dash'
+                self.setCache(cache_key, {
+                    'video_tracks': [videos[0]],
+                    'audio_track': audio,
+                    'duration': data.get('duration', 0),
+                    'expires': time.time() + 300,
+                })
+                return {'parse': 0, 'jx': 0,
+                        'url': f'http://127.0.0.1:9978/proxy?do=py&type=mpd&vid={video_id}&quality=dash',
+                        'format': 'application/dash+xml', 'header': header}
             if progressive:
-                progressive.sort(key=lambda f: (int(f.get('height', 0)), int(f.get('bitrate', 0))), reverse=True)
-                playable = progressive[0]
-                return {
-                    'parse': 0,
-                    'jx': 0,
-                    'url': playable['url'],
-                    'header': playable.get('headers', self.header)
-                }
-
+                return {'parse': 0, 'jx': 0, 'url': progressive[0]['url'], 'header': header,
+                        'format': 'video/mp4'}
             raise Exception('No playable stream')
         except Exception as e:
-            debug_log('playerContent error fallback to webview', repr(e))
-            return {
-                'parse': 1,
-                'url': f'https://www.youtube.com/embed/{video_id}?autoplay=1',
-                'proxy': self.proxy_str
-            }
+            debug_log('playerContent error', repr(e))
+            return {'parse': 1, 'jx': 0,
+                    'url': f'https://www.youtube.com/watch?v={video_id}',
+                    'header': self._play_header()}
 
     def localProxy(self, params):
         if params.get('do') != 'py':
@@ -759,21 +730,16 @@ class Spider(Spider):
 '''
         mpd += '  </Period>\n</MPD>'
         
-        headers = {
-            'Content-Type': 'application/dash+xml',
-            'Access-Control-Allow-Origin': '*'
-        }
-        return [200, headers, mpd]
+        # TVBox/OK影视 localProxy 約定: [status, contentType, content]
+        return [200, 'application/dash+xml', mpd]
 
     def _refresh_mpd(self, vid, qc):
         try:
             data = self.yt.extract(vid)
-            quality, codec_type = qc.split('_') if '_' in qc else (qc, None)
-            all_tracks = self.yt.choose_video_tracks(data['formats'], 'best', codec_filter=codec_type)
-            wanted = 'HDR' if quality == 'hdr' else 'SDR'
-            video_tracks = [t for t in all_tracks if t.get('track_name') == wanted]
-            if not video_tracks and all_tracks:
-                video_tracks = [all_tracks[0]]
+            videos = [f for f in data['formats'] if f.get('vcodec') != 'none'
+                      and f.get('acodec') == 'none' and 'avc' in f.get('codecs', '')]
+            videos.sort(key=lambda f: (int(f.get('height', 0)), int(f.get('bitrate', 0))), reverse=True)
+            video_tracks = videos[:1]
             audio = self.yt.choose_audio(data['formats'])
             if not video_tracks:
                 return None
