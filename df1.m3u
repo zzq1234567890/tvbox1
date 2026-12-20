@@ -3568,6 +3568,25 @@ https://rthktv31-vos-live.akamaized.net/Content/DASH/Live/channel(rthk_ch31)/mas
 
 #EXTINF:-1 tvg-id="香港電台32" tvg-name="香港電台32" tvg-logo="" group-title="港澳台",香港電台32
 http://127.0.0.1:8081/hktv32test3_vlc.php?mode=redirect
+
+
+
+
+#EXTINF:-1 tvg-name="香港電台31" tvg-logo="https://gcore.jsdelivr.net/gh/luoluowoaini/666-@iill-logo-mytvsuper/RTHK 31.png"   group-title="港澳台",RTHK TV 31蘋果
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.manifest_type=hls
+#KODIPROP:inputstream.adaptive.license_type=com.apple.fps
+#KODIPROP:inputstream.adaptive.license_key=http://127.0.0.1:8081/rthk.php?fplicense=31
+#KODIPROP:inputstream.adaptive.server_certificate=http://127.0.0.1:8081/rthk.php?fpcert=31
+http://127.0.0.1:8081/rthk.php?id=31&fp=1
+
+#EXTINF:-1 tvg-id="香港電台32" tvg-name="香港電台32" tvg-logo="" group-title="港澳台",香港電台32蘋果
+#KODIPROP:inputstream.adaptive.manifest_type=hls
+#KODIPROP:inputstream.adaptive.license_type=com.apple.fps
+#KODIPROP:inputstream.adaptive.license_key=http://127.0.0.1:8081/rthk.php?fplicense=32
+#KODIPROP:inputstream.adaptive.server_certificate=http://127.0.0.1:8081/rthk.php?fpcert=32
+http://127.0.0.1:8081/rthk.php?id=32&fp=1
+
 #EXTINF:-1 tvg-id="" tvg-name="" tvg-logo="" group-title="港澳台",有線18
 http://127.0.0.1:8081/iptv365.php?id=yx18&action=url
 #EXTINF:-1 tvg-id="" tvg-name="" tvg-logo="" group-title="港澳台",有線18備用
