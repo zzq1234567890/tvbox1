@@ -228,7 +228,7 @@ http://127.0.0.1:8081/youtube.php?v=vr3XyVCR4T0
 #EXTINF:-1      tvg-id="TVBS"      tvg-logo="http://epg.51zmt.top:8000/tb1/gt/TVBS.png"      tvg-name="TVBS"       group-title="中文新聞",TVBS強檔優選節目24小時
 http://127.0.0.1:8081/tvbs55.php
 
-#EXTINF:-1   tvg-id="TVBS"    tvg-logo="http://epg.51zmt.top:8000/tb1/gt/TVBS.png"    tvg-name="TVBS"    group-title="中文新聞",TVBS新聞
+#EXTINF:-1   tvg-id="TVBS新聞"    tvg-logo="http://epg.51zmt.top:8000/tb1/gt/TVBS.png"    tvg-name="TVBS新聞"    group-title="中文新聞",TVBS新聞
 http://127.0.0.1:8081/tvbs561.php
 
 #EXTINF:-1   tvg-id="TVBS"    tvg-logo="http://epg.51zmt.top:8000/tb1/gt/TVBS.png"    tvg-name="TVBS"    group-title="中文新聞",TVBS財經
@@ -744,7 +744,7 @@ http://127.0.0.1:8081/news12.php
 http://127.0.0.1:8081/gbnews.php
 
 
-#EXTINF:-1   tvg-id="半島電視台英語頻道"   tvg-name="半島電視台英語頻道"    tvg-logo="http://epg.51zmt.top:8000/tb1/gt/aljazeera.png"    group-title="world news",半島電視英文台Al Jazeera English
+#EXTINF:-1   tvg-id="半島英語新聞台Al Jazeera English"   tvg-name="半島英語新聞台Al Jazeera English"    tvg-logo="http://epg.51zmt.top:8000/tb1/gt/aljazeera.png"    group-title="world news",半島電視英文台Al Jazeera English
 http://127.0.0.1:8081/aljazeeraenglish.php
 
 
@@ -1248,11 +1248,11 @@ http://127.0.0.1:8081/zgst1.php?id=jx4k
 
 
 
-#EXTINF:-1   tvg-id="LOVE NATURE有線"   tvg-name="LOVE NATURE有線"    tvg-logo=""    group-title="4K",love nature 4K
+#EXTINF:-1   tvg-id="LOVE NATURE 4K"   tvg-name="LOVE NATURE 4K"    tvg-logo=""    group-title="4K",love nature 4K
 https://pb-ehs1glsha1juy.akamaized.net/Love_Nature_4K.m3u8
-#EXTINF:-1   tvg-id="LOVE NATURE有線"   tvg-name="LOVE NATURE有線"    tvg-logo=""    group-title="4K",love nature 4K
+#EXTINF:-1   tvg-id="LOVE NATURE 4K"   tvg-name="LOVE NATURE 4K"    tvg-logo=""    group-title="4K",love nature 4K
 https://list.iptvcat.net/my_list/s/a70dfa92623b39ee2eb900a287654119.m3u8
-#EXTINF:-1   tvg-id="LOVE NATURE有線"   tvg-name="LOVE NATURE有線"    tvg-logo=""    group-title="4K",love nature 4K
+#EXTINF:-1   tvg-id="LOVE NATURE 4K"   tvg-name="LOVE NATURE 4K"    tvg-logo=""    group-title="4K",love nature 4K
 https://list.iptvcat.net/my_list/s/caba369ea423f7192268f7c0a427e388.m3u8
 
 
@@ -1314,11 +1314,11 @@ http://127.0.0.1:8081/mytv.php?url=https://cdn6.cc.cd/163189/cwjd
 http://127.0.0.1:8081/mytv.php?url=https://cdn6.cc.cd/163189/fhzx
 #EXTINF:-1 tvg-id="鳳凰香港" tvg-name="鳳凰香港" group-title="mytv",鳳凰香港
 http://127.0.0.1:8081/mytv.php?url=https://cdn6.cc.cd/163189/fhhk
-#EXTINF:-1 tvg-id="" tvg-name="翡翠一台(TVB1)" group-title="mytv",TVB1
+#EXTINF:-1 tvg-id="TV1" tvg-name="TV1" group-title="mytv",TVB1
 http://127.0.0.1:8081/mytv.php?url=https://cdn6.cc.cd/163189/tvb1
-#EXTINF:-1 tvg-id="" tvg-name="TVB翡翠綜合台(TVBJ1)" group-title="mytv",TVBJ1
+#EXTINF:-1 tvg-id="TVBJ" tvg-name="TVBJ" group-title="mytv",TVBJ1
 http://127.0.0.1:8081/mytv.php?url=https://cdn6.cc.cd/163189/j1
-#EXTINF:-1 tvg-id="" tvg-name="TVB明珠劇集台(TVB Pearl Drama)" group-title="mytv",翡翠劇集台
+#EXTINF:-1 tvg-id="翡翠台" tvg-name="翡翠台" group-title="mytv",翡翠劇集台
 http://127.0.0.1:8081/mytv.php?url=https://cdn6.cc.cd/163189/tvbd
 #EXTINF:-1 tvg-id="翡翠台" tvg-name="翡翠台" group-title="mytv",翡翠台
 http://127.0.0.1:8081/mytv.php?url=https://cdn6.cc.cd/163189/fct
@@ -1481,13 +1481,13 @@ http://127.0.0.1:8081/mytv.php?url=https://cdn12.178.indevs.in/163189/ymswdyt
 http://127.0.0.1:8081/mytv.php?url=https://cdn12.178.indevs.in/163189/amc
 #EXTINF:-1 tvg-id="CinemaWorld頻道" tvg-name="CinemaWorld頻道" group-title="mytv",CinemaWorld
 http://127.0.0.1:8081/mytv.php?url=https://cdn12.178.indevs.in/163189/cinemaworld
-#EXTINF:-1 tvg-id="MCE 我的歐洲電影台" tvg-name="MCE 我的歐洲電影台" group-title="mytv",My Cinema Europe
+#EXTINF:-1 tvg-id="My Cinema Europe" tvg-name="My Cinema Europe" group-title="mytv",My Cinema Europe
 http://127.0.0.1:8081/mytv.php?url=https://cdn12.178.indevs.in/163189/mce
 #EXTINF:-1 tvg-id="經典電影台" tvg-name="經典電影台" group-title="mytv",經典電影台
 http://127.0.0.1:8081/mytv.php?url=https://cdn12.178.indevs.in/163189/jddyt
 #EXTINF:-1 tvg-id="電影原聲台CMusic" tvg-name="電影原聲台CMusic" group-title="mytv",CMusic
 http://127.0.0.1:8081/mytv.php?url=https://cdn12.178.indevs.in/163189/cmusic
-#EXTINF:-1 tvg-id="DREAMWORKS" tvg-name="DREAMWORKS" group-title="mytv",DreamWorks夢工廠動畫
+#EXTINF:-1 tvg-id="DreamWorks 夢工廠動畫" tvg-name="DreamWorks 夢工廠動畫" group-title="mytv",DreamWorks夢工廠動畫
 http://127.0.0.1:8081/mytv.php?url=https://cdn12.178.indevs.in/163189/dreamworks
 #EXTINF:-1 tvg-id="精選動漫台" tvg-name="精選動漫台" group-title="mytv",精選動漫台
 http://127.0.0.1:8081/mytv.php?url=https://cdn12.178.indevs.in/163189/jxdmt
@@ -2620,7 +2620,7 @@ https://iptv.yang-1989.xyz/myTV/rkzzb5.mpd
 
 #EXTINF:-1 tvg-id="無線新聞台" tvg-name="無線新聞台" tvg-logo="https://php.946985.filegear-sg.me/logo/無線新聞台.png" group-title="mytvsuper",無線新聞台
 https://php.946985.filegear-sg.me/tvbnews.php?id=c
-#EXTINF:-1 tvg-id="無線新聞台" tvg-name="無線新聞台" tvg-logo="https://php.946985.filegear-sg.me/logo/無線新聞台.png" group-title="mytvsuper",無線新聞台國際版
+#EXTINF:-1 tvg-id="無線新聞(國際版)" tvg-name="無線新聞(國際版)" tvg-logo="https://php.946985.filegear-sg.me/logo/無線新聞台.png" group-title="mytvsuper",無線新聞台國際版
 https://php.946985.filegear-sg.me/tvbnews.php?id=inews
 
 
@@ -5695,7 +5695,7 @@ http://127.0.0.1:8081/t/htv/htv.php?id=33
 http://127.0.0.1:8081/t/htv/htv.php?id=36
 #EXTINF:-1    tvg-id="東風衛視台"   tvg-name="東風衛視台"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/37_6.jpg"    group-title="HTV",東風衛視
 http://127.0.0.1:8081/t/htv/htv.php?id=37
-#EXTINF:-1    tvg-id="年代MUCH TV"   tvg-name="年代MUCH TV"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/38.jpg"    group-title="HTV",Much TV
+#EXTINF:-1    tvg-id="MUCH TV"   tvg-name="MUCH TV"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/38.jpg"    group-title="HTV",Much TV
 http://127.0.0.1:8081/t/htv/htv.php?id=38
 #EXTINF:-1    tvg-id="東森戲劇台"   tvg-name="東森戲劇台"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/40.jpg"    group-title="HTV",東森戲劇台
 http://127.0.0.1:8081/t/htv/htv.php?id=40
@@ -5707,7 +5707,7 @@ http://127.0.0.1:8081/t/htv/htv.php?id=42
 http://127.0.0.1:8081/t/htv/htv.php?id=43
 #EXTINF:-1    tvg-id="高點電視台"   tvg-name="高點電視台"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/44_5.jpg"    group-title="HTV",高點
 http://127.0.0.1:8081/t/htv/htv.php?id=44
-#EXTINF:-1    tvg-id="JET綜合台"   tvg-name="JET綜合台"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/45_6.jpg"    group-title="HTV",JET TV
+#EXTINF:-1    tvg-id="JET TV"   tvg-name="JET TV"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/45_6.jpg"    group-title="HTV",JET TV
 http://127.0.0.1:8081/t/htv/htv.php?id=45
 #EXTINF:-1    tvg-id="壹電視新聞HD"   tvg-name="壹電視新聞HD"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/49_1tv.png"    group-title="HTV",壹電視新聞台
 http://127.0.0.1:8081/t/htv/htv.php?id=49
@@ -5933,7 +5933,7 @@ http://127.0.0.1:8081/t/htv/htv.php?id=220
 http://127.0.0.1:8081/t/htv/htv.php?id=221
 #EXTINF:-1    tvg-id="HBO Family"   tvg-name="HBO Family"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/222_5.jpg"    group-title="HTV",HBO Family
 http://127.0.0.1:8081/t/htv/htv.php?id=222
-#EXTINF:-1    tvg-id="HBO Hits香港"   tvg-name="HBO Hits香港"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/223_5.jpg"    group-title="HTV",HBO Hits
+#EXTINF:-1    tvg-id="HBO Hits"   tvg-name="HBO Hits"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/223_5.jpg"    group-title="HTV",HBO Hits
 http://127.0.0.1:8081/t/htv/htv.php?id=223
 #EXTINF:-1    tvg-id="tvN"   tvg-name="tvN"   tvg-logo="http://stb.topmso.com.tw:8080/rcu/pics/channel/225-2.png"    group-title="HTV",tvN
 http://127.0.0.1:8081/t/htv/htv.php?id=225
@@ -7323,9 +7323,9 @@ http://127.0.0.1:8081/shkk.php?id=dycj
 #EXTINF:-1   tvg-id="上海哈哈炫動"   tvg-name="上海哈哈炫動"    tvg-logo="https://assets.livednow.com/logo/哈哈炫動.png"    group-title="地方",哈哈炫動
 http://127.0.0.1:8081/shkk.php?id=hhxd
 
-#EXTINF:-1   tvg-id="紀實人文"   tvg-name="紀實人文"    tvg-logo="https://epg.v1.mk/logo/紀實人文.png"    group-title="地方",上海新紀實
+#EXTINF:-1   tvg-id="上海新紀實"   tvg-name="上海新紀實"    tvg-logo="https://epg.v1.mk/logo/紀實人文.png"    group-title="地方",上海新紀實
 http://127.0.0.1:8081/shkk.php?id=jsrw
-#EXTINF:-1   tvg-id="外語頻道"   tvg-name="外語頻道"    tvg-logo=""    group-title="地方",上海魔都
+#EXTINF:-1   tvg-id="上海魔都眼"   tvg-name="上海魔都眼"    tvg-logo=""    group-title="地方",上海魔都
 http://127.0.0.1:8081/shkk.php?id=mdy
 #EXTINF:-1   tvg-id="上海五星體育"   tvg-name="上海五星體育"    tvg-logo=""    group-title="地方",五星體育
 http://127.0.0.1:8081/shkk.php?id=wxty
@@ -7347,9 +7347,9 @@ http://127.0.0.1:8081/shanghaiweb1.php?id=dycj
 #EXTINF:-1   tvg-id="上海哈哈炫動"   tvg-name="上海哈哈炫動"    tvg-logo="https://assets.livednow.com/logo/哈哈炫動.png"    group-title="地方",哈哈炫動
 http://127.0.0.1:8081/shanghaiweb1.php?id=hhxd
 
-#EXTINF:-1   tvg-id="上海紀實人文"   tvg-name="上海紀實人文"    tvg-logo="https://epg.v1.mk/logo/紀實人文.png"    group-title="地方",上海新紀實
+#EXTINF:-1   tvg-id="上海新紀實"   tvg-name="上海新紀實"    tvg-logo="https://epg.v1.mk/logo/紀實人文.png"    group-title="地方",上海新紀實
 http://127.0.0.1:8081/shanghaiweb2.php?id=jsrw
-#EXTINF:-1   tvg-id="上海外語頻道"   tvg-name="上海外語頻道"    tvg-logo=""    group-title="地方",上海魔都
+#EXTINF:-1   tvg-id="上海魔都眼"   tvg-name="上海魔都眼"    tvg-logo=""    group-title="地方",上海魔都
 http://127.0.0.1:8081/shanghaiweb2.php?id=mdy
 #EXTINF:-1   tvg-id="上海五星體育"   tvg-name="上海五星體育"    tvg-logo=""    group-title="地方",五星體育
 http://127.0.0.1:8081/shanghaiweb1.php?id=wxty
@@ -7510,9 +7510,9 @@ http://127.0.0.1:8081/jiangsuapp.php?id=jscspro
 http://127.0.0.1:8081/jiangsuapp.php?id=jszypro
 #EXTINF:-1   tvg-id="江蘇影視"   tvg-name="江蘇影視"    tvg-logo=""    group-title="地方",江蘇影視
 http://127.0.0.1:8081/jiangsuapp.php?id=jsyspro
-#EXTINF:-1   tvg-id="江蘇新聞"   tvg-name="江蘇"    tvg-logo=""    group-title="地方",江蘇新聞
+#EXTINF:-1   tvg-id="江蘇新聞"   tvg-name="江蘇新聞"    tvg-logo=""    group-title="地方",江蘇新聞
 http://127.0.0.1:8081/jiangsuapp.php?id=jsxwpro
- #EXTINF:-1   tvg-id="江蘇體育休閒頻道"   tvg-name="江蘇體育休閒頻道"    tvg-logo=""    group-title="地方",江蘇體育
+ #EXTINF:-1   tvg-id="江蘇教育"   tvg-name="江蘇教育"    tvg-logo=""    group-title="地方",江蘇體育
 http://127.0.0.1:8081/jiangsuapp.php?id=jsxxpro
 #EXTINF:-1   tvg-id="優漫卡通"   tvg-name="優漫卡通"    tvg-logo=""    group-title="地方",優漫卡通
 http://127.0.0.1:8081/jiangsuapp.php?id=ymktpro
@@ -7532,9 +7532,9 @@ http://127.0.0.1:8081/jiangsuweb.php?id=jscspro
 http://127.0.0.1:8081/jiangsuweb.php?id=jszypro
 #EXTINF:-1   tvg-id="江蘇影視"   tvg-name="江蘇影視"    tvg-logo=""    group-title="地方",江蘇影視
 http://127.0.0.1:8081/jiangsuweb.php?id=jsyspro
-#EXTINF:-1   tvg-id="江蘇新聞"   tvg-name="江蘇"    tvg-logo=""    group-title="地方",江蘇新聞
+#EXTINF:-1   tvg-id="江蘇新聞"   tvg-name="江蘇新聞"    tvg-logo=""    group-title="地方",江蘇新聞
 http://127.0.0.1:8081/jiangsuweb.php?id=jsxwpro
- #EXTINF:-1   tvg-id="江蘇體育休閒頻道"   tvg-name="江蘇體育休閒頻道"    tvg-logo=""    group-title="地方",江蘇體育
+ #EXTINF:-1   tvg-id="江蘇教育"   tvg-name="江蘇教育"    tvg-logo=""    group-title="地方",江蘇體育
 http://127.0.0.1:8081/jiangsuweb.php?id=jsxxpro
 #EXTINF:-1   tvg-id="優漫卡通"   tvg-name="優漫卡通"    tvg-logo=""    group-title="地方",優漫卡通
 http://127.0.0.1:8081/jiangsuweb.php?id=ymktpro
@@ -7570,7 +7570,7 @@ http://127.0.0.1:8081/hoge.php?id=xmtv1
 http://127.0.0.1:8081/hoge.php?id=xmtv2
 #EXTINF:-1   tvg-id="廈門移動"   tvg-name="廈門移動"    tvg-logo=""    group-title="地方",廈門移動
 http://127.0.0.1:8081/hoge.php?id=xmyd
-#EXTINF:-1   tvg-id="福州1"   tvg-name="福州1"    tvg-logo=""    group-title="地方",福州綜合
+#EXTINF:-1   tvg-id="福建綜合"   tvg-name="福建綜合"    tvg-logo=""    group-title="地方",福州綜合
 https://live.zohi.tv/video/s10001-fztv-1/index.m3u8
 #EXTINF:-1   tvg-id="福州2"   tvg-name="福州1"    tvg-logo=""    group-title="地方",福州影視
 https://live.zohi.tv/video/s10001-fztv-2/index.m3u8
@@ -7822,9 +7822,9 @@ http://127.0.0.1:8081/chongqing.php?id=3
 
 
 
-#EXTINF:-1   tvg-id="37"   tvg-name="旅遊衛視"    tvg-logo="http://epg.51zmt.top:8000/tb1/ws/lvyou.png"    group-title="地方",海南衛視
+#EXTINF:-1   tvg-id="海南衛視"   tvg-name="海南衛視"    tvg-logo="http://epg.51zmt.top:8000/tb1/ws/lvyou.png"    group-title="地方",海南衛視
 http://127.0.0.1:8081/hainan.php?pd=hnws&id=3
-#EXTINF:-1   tvg-id="37"   tvg-name="旅遊衛視"    tvg-logo="http://epg.51zmt.top:8000/tb1/ws/lvyou.png"    group-title="地方",海南衛視
+#EXTINF:-1   tvg-id="海南衛視"   tvg-name="海南衛視"    tvg-logo="http://epg.51zmt.top:8000/tb1/ws/lvyou.png"    group-title="地方",海南衛視
 http://127.0.0.1:8081/hainan.php?pd=wsgq&id=19
 #EXTINF:-1   tvg-id="72"   tvg-name="三沙衛視"    tvg-logo="http://epg.51zmt.top:8000/tb1/ws/sansha.png"    group-title="地方",三沙衛視
 http://127.0.0.1:8081/hainan.php?pd=ssws&id=7
@@ -7939,7 +7939,7 @@ http://127.0.0.1:8081/changsha.php?id=357
 
 #EXTINF:-1   tvg-id="湖北衛視"   tvg-name="湖北衛視"    tvg-logo=""    group-title="地方",湖北衛視
 http://127.0.0.1:8081/hubei.php?id=431
-#EXTINF:-1      tvg-logo="http://epg.51zmt.top:8000/tb1/qt/HUBEI8.png" tvg-id="1784"   tvg-name="湖北經濟"    group-title="地方",湖北經視
+#EXTINF:-1      tvg-logo="http://epg.51zmt.top:8000/tb1/qt/HUBEI8.png" tvg-id="湖北衛視"   tvg-name="湖北衛視"    group-title="地方",湖北經視
 http://127.0.0.1:8081/hubei.php?id=432
 #EXTINF:-1      tvg-logo="http://epg.51zmt.top:8000/tb1/qt/HUBEI2.png" tvg-id="1778"   tvg-name="湖北綜合"     group-title="地方",湖北綜合
 http://127.0.0.1:8081/hubei.php?id=433
