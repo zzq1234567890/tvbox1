@@ -147,7 +147,6 @@
 		{
       "key": "youtube",
       "name": "YouTube視頻",
-	####"jar":"./custom_spider-4.jar",
       "type": 3,
       "api": "csp_YouTube",
       "searchable": 1,
@@ -203,7 +202,6 @@
             "type": 3,
             "api": "csp_Youtube",
             "ua": "19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X;)",
-          ### "jar":"./pg20260413.jar",
 			"playerType": 2,
             "searchable": 1,
             "quickSearch": 0,
@@ -211,7 +209,6 @@
             "timeout": 60,
             "ext": {
               "json": "./lib/youtube.json",
-				###"txt":"./youtube0416.txt",
                 "type": "直播#新闻#剧集#电影#综艺#纪录片#音乐#体育#动物#风光#放松#4K#HDR#movie#music#documentary#bbc documentary#national geographic documentary",
                 "keywords": "排行榜,HOT,TRENDS,热门话题,热门趋势,热门综艺,热门电影,热门电视剧,小姐姐",
                 "codecs": "",
@@ -363,7 +360,6 @@
             "playerType": 1,
             "searchable": 1,
             "changeable": 1,
-            # # # # # "ext": "新聞直播#动画片#短劇#劇集#綜藝#紀錄片#電影#體育#动作片#谍战剧playlist#沙雕穿越#中国动漫#有声穿越小说#影视解说#百家讲坛playlist#苍生局#风光#放松#4K#HDR#movie#经典歌曲#documentary#bbc documentary"
             "categories": [
                 "国产动漫",
                 "国产剧",
@@ -403,16 +399,12 @@
             "type": 3,
             "api": "csp_Bili",
 			  "jar":"./pg20260413.jar",
-			###"jar":"./so0604.jar",
             "searchable": 1,
             "quickSearch": 1,
             "style": {
                 "type": "rect",
                 "ratio": 1.33
             },
-           ##### "searchable": 1,
-            ####"quickSearch": 0,
-           ### "changeable": 0,
             "ext": {
                 "type": "戏曲#演唱会#电影#电视剧#帕梅拉#广场舞#纪录片#综艺#鬼畜#音乐#舞蹈#影视#知识#美食#风光#田园#户外#8K#徐云",
                 "cookie": ""
@@ -506,7 +498,6 @@
             "playerType": 1,
             "searchable": 1,
             "changeable": 1,
-            # # # # # "ext": "新聞直播#动画片#短劇#劇集#綜藝#紀錄片#電影#體育#动作片#谍战剧playlist#沙雕穿越#中国动漫#有声穿越小说#影视解说#百家讲坛playlist#苍生局#风光#放松#4K#HDR#movie#经典歌曲#documentary#bbc documentary"
             "categories": [
                 "国产动漫",
                 "国产剧",
@@ -613,7 +604,6 @@
 	"name":"📔厂长┃秒播",
 	"type":3,
 	"api":"csp_NewCzGuard",
-	###"api": "./py/厂长资源.py",
 	"jar": "https://coss.yupoo.com/upchat/2025-09-27/1758984174322.jpg;md5;cba66f046cc8da91e888605c155828a3", 
 	"timeout":15,
 	"playerType":2,
@@ -712,7 +702,6 @@
 	"jar": "https://coss.yupoo.com/upchat/2025-09-27/1758984174322.jpg;md5;cba66f046cc8da91e888605c155828a3", 
 	"timeout":15,
 	"playerType":2,
-	###"jar": "https://coss.yupoo.com/upchat/2025-09-27/1758984174322.jpg;md5;cba66f046cc8da91e888605c155828a3",
 	"searchable":1,
 	"quickSearch":1,
 	"changeable":1,
@@ -1243,7 +1232,6 @@
                 "港台动漫",
                 "日本动漫"
             ]
-            # # "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url="
         }, 
 
 	    		{"key":"Guanying","name":"观影|网盘|磁力","type":3,"api":"csp_Guanying","quickSearch":1, "changeable":1, "filterable":1, "timeout":60, "ext":"./lib/tokenm.json$$$https://www.gying.net$$$noproxy$$$1$$$./lib/guanying.txt$$$GUANYING"},
@@ -1577,7 +1565,6 @@
             "changeable": 1,
             "indexs": 1,
             "ext": "./lib/douban.json"
-            # # # "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url="
         },
         {
             "key": "VS影院",
@@ -1679,7 +1666,6 @@
             "name": "金鹰",
             "type": 1,
             "api": "https://jyzyapi.com/provide/vod?ct=xml",
-           ### "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url=",
             "searchable": 1,
             "changeable": 1
 
@@ -1720,7 +1706,6 @@
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1,
-            # # # # # #https: //github.com/craftchai/emby-free-server?tab=readme-ov-file
                 "ext": {
                     "server": "https://emby.xeton.dev:443",
                     "username": "普拉斯影业",
@@ -1737,7 +1722,6 @@
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1,
-            # # # # # #https: //github.com/craftchai/emby-free-server?tab=readme-ov-file
                 "ext": {
                     "server": "https://jellyfin.xeton.dev:443",
                     "username": "普拉斯影业",
@@ -1754,7 +1738,6 @@
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1,
-            # # # # # #https: //github.com/craftchai/emby-free-server?tab=readme-ov-file
                 "ext": {
                     "server": "https://movie.xeton.dev:443",
                     "username": "普拉斯影业",
@@ -1771,7 +1754,6 @@
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1,
-            # # # # # #https: //github.com/craftchai/emby-free-server?tab=readme-ov-file
                 "ext": {
                     "server": "https://servers.xeton.dev:443",
                     "username": "普拉斯影业",
@@ -1803,7 +1785,6 @@
             "api": "  https://hw8.live/api.php/provide/vod",
             "searchable": 1,
             "changeable": 1,
-            # # # "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url=",
             "categories": [
                 "日本动漫",
                 "国产动漫",
@@ -1856,7 +1837,6 @@
             "filterable": 1,
             "ext": "https://raw.githubusercontent.com/wnddwc/daiweichun/main/%E5%A4%A9%E9%BE%99%E5%BD%B1%E8%A7%86.json",
             "jar": "https://raw.githubusercontent.com/wnddwc/daiweichun/main/xyqxbpq.jar"
-           ### "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url="
         },
         {
             "key": "新浪资源",
@@ -1871,7 +1851,6 @@
                 "动漫",
                 "综艺"
             ]
-            ##"playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url="
         },
         {
             "key": "百度",
@@ -1896,7 +1875,6 @@
                 "剧情片",
                 "战争片"
             ]
-           ## "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url="
         },
 
         {
@@ -1923,7 +1901,6 @@
             "name": "飞速资源",
             "type": 1,
             "api": "http://fszy1.com/api.php/provide/vod/?",
-            # # # "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url=",
             "playerType": 1,
             "searchable": 1,
             "changeable": 1
@@ -1933,7 +1910,6 @@
             "name": "暴風",
             "type": 1,
             "api": "https://bfzyapi.com/api.php/provide/vod?",
-            # # # # "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url=",
             "searchable": 1,
             "changeable": 1
         },
@@ -1942,7 +1918,6 @@
             "name": "索尼 ",
             "type": 1,
             "api": "https://suoniapi.com/api.php/provide/vod?",
-            # # # "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url=",
             "searchable": 1,
             "changeable": 1
         },
@@ -1953,7 +1928,6 @@
             "name": "量子",
             "type": 1,
             "api": "http://cj.lziapi.com/api.php/provide/vod/?",
-            # # # "playUrl": "json:http://127.0.0.1:10079/parse/?thread=0&proxy=proxy&url=",
             "playerType": 1,
             "searchable": 1,
             "changeable": 1
@@ -3066,7 +3040,6 @@
             "name": "YouTubeLive代理每6小时自动抓取",
             "ua": "okhttp/3.0",
             "playerType": 2,
-            ####"url": "https://raw.githubusercontent.com/zzq12345/epgtest/refs/heads/main/youtubeworld.m3u",
 			"url": "https://raw.githubusercontent.com/zzq1234567890/epg/refs/heads/main/youtubelocal.m3u",
             "epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
@@ -3075,7 +3048,6 @@
             "name": "YouTubeWorldLive原版每6小时自动抓取",
             "ua": "okhttp/3.0",
             "playerType": 2,
-            ####"url": "https://raw.githubusercontent.com/zzq12345/epgtest/refs/heads/main/youtubeworld.m3u",
 			"url": "https://raw.githubusercontent.com/zzq1234567890/epg/refs/heads/main/youtubeworld.m3u"
 		 },
 		 
@@ -3140,7 +3112,6 @@
             "ua": "okhttp/3.0",
             "playerType": 2,
 			"url":"https://kan.waiguotai.top/other.m3u",
-           ### "url": "https://garyshare.sharewithyou.dpdns.org/garyshare.m3u?token=worldcup2026",
 			"epg": "https://epg.zsdc.eu.org/t.xml"
 		},
 	        {
@@ -3150,7 +3121,6 @@
             "url": "https://php.946985.filegear-sg.me/jackTV.m3u",
            "epg":"https://epg.946985.filegear-sg.me/t.xml.gz",
              
-	###"epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
              },
 	   {
@@ -3191,11 +3161,9 @@
              { 
              "name": "mytv-yang1989", 
              "type": 3, 
-###"api": "./py/live_beesport.py", 
              "url": "https://iptv.yang-1989.eu.org/m3u/myTV.m3u",
   "epg": "https://epg.yang-1989.eu.org/epg.xml.gz",
 
-             ## "api": "https://gh-proxy.com/https://raw.githubusercontent.com/doube-ba/Sub/refs/heads/main/live/live_smt_proxy_001.py", "epg": "http://epg.iill.top/epg.xml.gz", 
              "logo": "https://epg.112114.xyz/logo/{name}.png" 
              }, 
              { 
@@ -3203,7 +3171,6 @@
              "ua": "okhttp",
              "playerType": 2,
              "url": "https://iptv.yang-1989.eu.org/m3u/Sport.m3u", 
-             ## "url": "https://tv.iill.top/m3u/MyTV",
               "epg": "https://epg.yang-1989.eu.org/epg.xml.gz",
              "logo": "https://epg.112114.xyz/logo/{name}.png" 
              },
@@ -3249,7 +3216,6 @@
             "playerType": 2,
             "url": "https://gh-proxy.com/https://raw.githubusercontent.com/AbidUrsa/StarHubPlaylist/refs/heads/main/hubsports.m3u",
              "epg": "./twepg.xml.gz",
-           ####"epg": " https://raw.githubusercontent.com/zzq1234567890/epg/refs/heads/main/epgdiyp.json",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
 
@@ -3259,7 +3225,6 @@
             "playerType": 2,
             "url": "https://gh-proxy.com/https://raw.githubusercontent.com/zzq12345/yspm3u/refs/heads/main/live.m3u",
              "epg": "./twepg.xml.gz",
-           ####"epg": " https://raw.githubusercontent.com/zzq1234567890/epg/refs/heads/main/epgdiyp.json",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
 		
@@ -3269,7 +3234,6 @@
             "playerType": 2,
             "url": "https://gh-proxy.com/https://raw.githubusercontent.com/judy-gotv/iptv/refs/heads/main/StarHub.m3u",
             "epg": "https://gh-proxy.com/https://raw.githubusercontent.com/dbghelp/StarHub-TV-EPG/refs/heads/main/starhub.xml",
-           ####"epg": " https://raw.githubusercontent.com/zzq1234567890/epg/refs/heads/main/epgdiyp.json",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
 
@@ -3289,7 +3253,6 @@
             "ua": "okHttp/Mod-1.4.0.0",
             "playerType": 2,
 	    "url":"https://live.ottiptv.cc/iptv.m3u?userid=591835532&sign=cc68c207b02e2dd61948293505d4f14266c6d7b331321c4f9e28f7d62d721de4272e794608eb6b49124f195ddb26ea48ef1db1bb0c4e1e338f2c83e2c1aa81a720a8072aed70&auth_token=851e057a189529bb781a36b06481a0c4",
-	 ###"url": "https://mursor.ottiptv.cc/iptv.m3u?userid=7243667022&sign=12a343ca35265317938bcf0e566b331d9da7409d8e377d8cd72cdb5de4640690d21ad58aabec6a4c1bfc6fe1c8f1d4c129eb175827d6be7016c3b8753e94ba8e90bc0d7e33ba1f&auth_token=2061d8f1c02e6539dba08d5fdf14c7a1",
 	"epg": "https://epg.cdn.loc.cc?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
           },
@@ -3327,7 +3290,6 @@
             "url": "https://php.946985.filegear-sg.me/jackTV.m3u",
            "epg":"./swepg.xml",
              
-	    ###"epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
              },
 	    {
@@ -3336,7 +3298,6 @@
             "ua": "okHttp/Mod-1.4.0.0",
             "playerType": 2,
 	    "url":"https://live.ottiptv.cc/iptv.m3u?userid=591835532&sign=cc68c207b02e2dd61948293505d4f14266c6d7b331321c4f9e28f7d62d721de4272e794608eb6b49124f195ddb26ea48ef1db1bb0c4e1e338f2c83e2c1aa81a720a8072aed70&auth_token=851e057a189529bb781a36b06481a0c4",
-	 ###"url": "https://mursor.ottiptv.cc/iptv.m3u?userid=7243667022&sign=12a343ca35265317938bcf0e566b331d9da7409d8e377d8cd72cdb5de4640690d21ad58aabec6a4c1bfc6fe1c8f1d4c129eb175827d6be7016c3b8753e94ba8e90bc0d7e33ba1f&auth_token=2061d8f1c02e6539dba08d5fdf14c7a1",
 	"epg": "https://epg.cdn.loc.cc?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
           },
@@ -3368,7 +3329,6 @@
 	{
             "name": "不知道谁的4gtv",
             "type": 3,
-            ###"api": "./py/live_beesport.py",
             "url": "http://220.132.15.209:5008/?type=m3u",
 		    "epg":"./swepg.xml.gz",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
@@ -3379,24 +3339,19 @@
             "playerType": 2,
             "ua": "AptvPlayer/1.3.3",
              "epg": "http://epg.112114.xyz/?ch={name}&date={date}",
-           ### "epg": "https://content.stream-link.org/epg/f846c514-51c0-4df5-854f-4c6629236150/guide.xml",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
     {
             "name": "mytv-yang1989",
             "type": 3,
-            ###"api": "./py/live_beesport.py",
             "url": "https://tv.iill.top/m3u/MyTV",
-           ## "api": "https://gh-proxy.com/https://raw.githubusercontent.com/doube-ba/Sub/refs/heads/main/live/live_smt_proxy_001.py",
             "epg": "http://epg.iill.top/epg.xml.gz",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
     },
 	{
             "name": "日本電視台",
             "type": 3,
-            ##"api": "./py/live_beesport.py",
             "url": "https://gh-proxy.com/https://raw.githubusercontent.com/luongz/iptv-jp/main/jp.m3u",
-           ## "api": "https://gh-proxy.com/https://raw.githubusercontent.com/doube-ba/Sub/refs/heads/main/live/live_smt_proxy_001.py",
             "epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
       },
@@ -3404,13 +3359,11 @@
       {
             "name": "斗魚直播直播",
             "type": 3,
-            ##"api": "./py/live_beesport.py",
             "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/douyuyqk.m3u"
       },
       {
             "name": "嗶哩嗶哩直播",
             "type": 3,
-            ##"api": "./py/live_beesport.py",
             "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/bililive.m3u"
       },
 		
@@ -3418,7 +3371,6 @@
        {
             "name": "虎牙直播",
             "type": 3,
-            ##"api": "./py/live_beesport.py",
             "url": "https://gh-proxy.com/https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/huyayqk.m3u"
        },
 	 
@@ -3435,7 +3387,6 @@
             "ua": "okhttp/3.0",
             "playerType": 2,
 	    "url": "https://qu.ax/dcDqO.txt",
-           ##"url": "https://raw.githubusercontent.com/Mursor/LIVE/refs/heads/main/iptv.m3u",
 	   "epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
@@ -3469,7 +3420,6 @@
         {
            "name": "LITV直播(python)",
            "type": 3,
-          ### "api": "https://gh-proxy.com/https://raw.githubusercontent.com/doube-ba/Sub/refs/heads/main/live/live_litv.py",
            "api": "./py/litv.py",
           "epg": "http://epg.112114.xyz/?ch={name}&date={date}",
            "ext": {}
@@ -3479,8 +3429,6 @@
             "ua": "okhttp/3.0",
             "playerType": 2,
 		   "url":"https://iptv.mydiver.eu.org/get.php?username=tg_17xvvds9&password=tq5clau7tjzi&type=m3u_plus",
-           ##$ "url": "http://live.goodiptv.club/api/geshou.php",
-          ###  "url": "http://tv.cqshushu.ggff.net:2086/qwt.php",
              "epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         }, 
@@ -3489,7 +3437,6 @@
             "ua": "okhttp/3.0",
             "playerType": 2,
             "url": "https://ffmpeg.pendy.dpdns.org/mgtv/mgtv.m3u8",
-          ###  "url": "http://tv.cqshushu.ggff.net:2086/qwt.php",
              "epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
@@ -3513,10 +3460,8 @@
             "name": "aptv",
             "ua": "okhttp/3.12",
             "playerType": 2,
-            ### "url": "https://bit.ly/iptv-aptv",
             "url": "http://aktv.top/live.m3u",
            "epg": "http://epg.112114.xyz/?ch={name}&date={date}",
-           ### "epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
        
@@ -3537,7 +3482,6 @@
             "playerType": 2,
             "ua": "AptvPlayer/1.3.3",
              "epg": "http://epg.112114.xyz/?ch={name}&date={date}",
-           ### "epg": "https://content.stream-link.org/epg/f846c514-51c0-4df5-854f-4c6629236150/guide.xml",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
         {
@@ -3546,7 +3490,6 @@
             "playerType": 2,
             "ua": "AptvPlayer/1.3.3",
              "epg": "http://epg.112114.xyz/?ch={name}&date={date}",
-           ### "epg": "https://content.stream-link.org/epg/f846c514-51c0-4df5-854f-4c6629236150/guide.xml",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },  
         {
@@ -3632,10 +3575,8 @@
             "name": "4gtv",
             "ua": "judy/5.2.0",
             "playerType": 2,
-            # # # "url": "https://www.mytvsuper.com.mp/m3u/judy.m3u",
             "url": "./4gtv.txt",
              "epg": "http://epg.112114.xyz/?ch={name}&date={date}",
-           ### "epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
 
         },
@@ -3687,8 +3628,6 @@
             "name": "SMT直播(python)",
             "type": 3,
             "api": "./py/live_smt.py",
-            ##"api": "./py/live_smt_proxy_001.py",
-           ## "api": "https://gh-proxy.com/https://raw.githubusercontent.com/doube-ba/Sub/refs/heads/main/live/live_smt_proxy_001.py",
             "epg": "https://epg.v1.mk/json?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
@@ -3701,7 +3640,6 @@
         },
         {
             "name": "mimipipi22",
-            ### "ua": "okhttp/5.2.0",
             "playerType": 2,
             "url": "https://raw.githubusercontent.com/mimipipi22/lalajo/main/playlist24",
             "epg": "https://epg.v1.mk/json?ch={name}&date={date}",
