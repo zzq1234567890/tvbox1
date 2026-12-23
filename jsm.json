@@ -46,6 +46,36 @@
 		
 	}
 },
+		
+
+    {
+      "key": "hongguo_local_v01",
+      "name": "🍎红果短剧备用1",
+      "type": 3,
+      "api": "./py/hongguo_local_fixed.py",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 0,
+      "ext": {
+        "stream": 0
+      },
+      "homePage": "./hongguo_glass_v24.html"
+    },
+
+
+
+    {
+      "key": "hongguo_tv",
+      "name": "🍎红果短剧备用2",
+      "type": 3,
+      "api": "./py/hongguo_tv_fixed.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": {
+        "stream": 0
+      }
+    },
 	
 	{
    
