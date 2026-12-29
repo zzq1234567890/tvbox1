@@ -101,7 +101,7 @@ except ImportError:
 
 # ================================================================ 強制診斷日志
 # 寫 /sdcard/Download/cctv.log（append），寫失敗不崩；不記完整播放地址/token/cKey。
-DIAG_VERSION = 'diag-20261229-2'
+DIAG_VERSION = 'diag-20261229-3'
 _DIAG_FILE = '/sdcard/Download/cctv.log'
 _DIAG_LOCK = threading.Lock()
 _DIAG_BANNER_DONE = [False]
@@ -4073,8 +4073,11 @@ class Spider(SpiderBase):
   if "playseek=" in raw_id:
    base_id, _, seek = raw_id.partition("playseek=")
    slug0 = _base_slug(base_id.rstrip("&?"))
+   _pu = self._purl(slug=slug0, playseek=seek.split("&")[0])
+   if not _pu:
+    _log('playerContent has_url=False reason=playseek proxy unavailable slug=%s' % slug0)
    return {"parse": 0, "playUrl": "",
-    "url": self._purl(slug=slug0, playseek=seek.split("&")[0]),
+    "url": _pu,
     "header": {"User-Agent": UA, "Referer": "https://live.cctv.cn/"},
     "format": "application/x-mpegURL"}
   slug = _base_slug(raw_id)
@@ -4084,26 +4087,32 @@ class Spider(SpiderBase):
    # 会以 127.0.0.1 本地代理为基准解析请求不存在的路由，ExoPlayer 404 断流
     # position 字段已按需求移除：不再由 spider 覆盖历史进度，恢复行为交回壳端
    return {"parse": 0, "playUrl": "",
-    "url": self._purl(type="m3u8", url=slug),
+    "url": self._purl(type="m3u8", url=slug) or slug,
     "header": {"User-Agent": UA, "Referer": "https://live.cctv.cn/"},
     "format": "application/x-mpegURL"}
   ch = CHANNEL_STATE.get(slug)
   if ch is None:
+   _log('playerContent has_url=False reason=unknown slug=%s' % slug)
    return {"parse": 0, "playUrl": "", "url": "", "header": {}}
   self._warm(slug)
   header = {"User-Agent": UA, "Referer": "https://live.cctv.cn/"}
   if ch.mode == "cast":
    header = dict(ch.headers or header)
-   if self.live_mode == "redirect" and _upstream_url(ch):
-    # 直连会丢签名头，只有无需签名的 CDN 才走 302
-    pass
-  return {
-   "parse": 0, "playUrl": "",
-   # 自有频道入口也带 type=m3u8 标记：壳/日志可识别该流走本代理 m3u8 链路；
-   # _localProxyRaw 中 type=m3u8+slug 组合继续走滚动直播播放列表分支
-   "url": self._purl(type="m3u8", slug=slug),
-    "header": header,
-   }
+  # 自有频道入口带 type=m3u8 标记走本代理滚动播放列表；容器无 getProxyUrl
+  # （影視實測）時 _purl 回空串，必須直連 bk 取址回播放器，否則 has_url=False
+  proxy_url = self._purl(type="m3u8", slug=slug)
+  if proxy_url:
+   return {"parse": 0, "playUrl": "", "url": proxy_url, "header": header,
+    "format": "application/x-mpegURL"}
+  _log('playerContent proxy unavailable slug=%s, direct resolve' % slug)
+  direct = _upstream_url(ch)
+  if not direct:
+   _log('playerContent has_url=False reason=direct upstream empty slug=%s mode=%s' % (slug, ch.mode))
+   return {"parse": 0, "playUrl": "", "url": "", "header": header}
+  _log('playerContent direct has_url=True slug=%s' % slug)
+  return {"parse": 0, "playUrl": "", "url": direct,
+   "header": {"User-Agent": "qqlive", "Referer": "https://live.cctv.cn/"},
+   "format": "application/x-mpegURL"}
 
  # ---------------- 直播源 M3U ----------------
  def liveContent(self, url=""):
