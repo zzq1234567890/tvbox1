@@ -85,7 +85,7 @@ v11.2 适配说明（相对 ysp-live v9.5 基线的增量）：
 """
 
 import base64, gzip, hashlib, hmac as _hmac, http.cookiejar, json, os, random, re, socket, struct, threading, time
-import ssl
+import ssl, traceback
 import urllib.error, urllib.parse, urllib.request, uuid
 from collections import deque
 from datetime import datetime, timezone, timedelta
@@ -99,18 +99,51 @@ except ImportError:
   def delCache(self, key): return "fail"
 
 
-# ================================================================ 日志 (已禁用文件写入)
-# 只 print 到 stdout, 不写文件. TVBox 一般看不到 stdout, 等于静默.
+# ================================================================ 強制診斷日志
+# 寫 /sdcard/Download/cctv.log（append），寫失敗不崩；不記完整播放地址/token/cKey。
+DIAG_VERSION = 'diag-20261229-1'
+_DIAG_FILE = '/sdcard/Download/cctv.log'
+_DIAG_LOCK = threading.Lock()
+_DIAG_BANNER_DONE = [False]
 
-def _log(msg):
- # 注意：这里不能直接用 print(flush=True)——daemon 刷新线程在解释器 shutdown
- # 阶段持有 stdout 缓冲锁时，主线程退出会触发 native crash
- # (_enter_buffered_busy / segfault，本地 python3 实测复现)。
- # 改用 os.write(2, ...) 直写 stderr：原子写、不经过 BufferedWriter 缓冲锁。
+def _diag_sanitize(msg):
+ s = str(msg)
+ s = re.sub(r'https?://\S+', '<url>', s)
+ s = re.sub(r'(?i)(cKey|guid|token|sign|auth_key)=[^&\s]+', r'\1=<redacted>', s)
+ return s[:500]
+
+def _diag_write(line):
  try:
-  os.write(2, ('[ysp] %s\n' % msg).encode('utf-8', 'replace'))
+  with _DIAG_LOCK:
+   with open(_DIAG_FILE, 'a', encoding='utf-8') as f:
+    if not _DIAG_BANNER_DONE[0]:
+     _DIAG_BANNER_DONE[0] = True
+     f.write('%s [yangshipin.py] === cctv diag %s loaded ===\n'
+      % (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), DIAG_VERSION))
+    f.write(line)
  except Exception:
   pass
+
+def _log(msg):
+ # stderr 直寫（避免 print 緩衝鎖 shutdown crash）+ 強制寫診斷檔
+ line = '%s [yangshipin.py] %s\n' % (
+  datetime.now().strftime('%Y-%m-%d %H:%M:%S'), _diag_sanitize(msg))
+ try:
+  os.write(2, ('[ysp] %s' % line).encode('utf-8', 'replace'))
+ except Exception:
+  pass
+ _diag_write(line)
+
+def _diag_exc(where):
+ try:
+  tb = traceback.format_exc(limit=5)
+ except Exception:
+  tb = ''
+ _log('%s exception:\n%s' % (where, tb[-1500:]))
+
+# 模組載入即寫版本首行，確認新版生效（無寫權限時靜默）
+_diag_write('%s [yangshipin.py] module import %s\n'
+ % (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), DIAG_VERSION))
 
 
 def format_remarks(brand="央视频", meta=""):
@@ -483,11 +516,25 @@ def bk_playurls(channel_id, live_pid, defn='fhd'):
   'cKey': t['cKey'], 'guid': t['guid'],
   'fntick': str(t['ts']), 'flowid': t['flowId'], 'playbacktime': '0',
  })
- st, body, _ = _http('GET', 'https://liveinfo.ysp.cctv.cn/?' + q,
-  {'User-Agent': 'qqlive', 'Connection': 'Keep-Alive', 'Accept': 'application/json'}, None, 15)
+ _log('bk request channel_id=%s livepid=%s defn=%s' % (channel_id, live_pid, defn))
+ try:
+  st, body, _ = _http('GET', 'https://liveinfo.ysp.cctv.cn/?' + q,
+   {'User-Agent': 'qqlive', 'Connection': 'Keep-Alive', 'Accept': 'application/json'}, None, 15)
+ except Exception as e:
+  _log('bk request failed channel_id=%s %s: %s' % (channel_id, type(e).__name__, e))
+  raise
+ _log('bk response channel_id=%s HTTP %s bytes=%s' % (channel_id, st, len(body or b'')))
  if st < 200 or st >= 300:
+  _log('bk HTTP error body[:200]=%r' % (body or b'')[:200].decode('utf-8', 'replace'))
   raise RuntimeError('bk HTTP %d' % st)
- p = json.loads(body.decode('utf-8', 'replace'))
+ try:
+  p = json.loads(body.decode('utf-8', 'replace'))
+ except Exception as e:
+  _log('bk non-JSON channel_id=%s %s body[:200]=%r'
+   % (channel_id, type(e).__name__, (body or b'')[:200].decode('utf-8', 'replace')))
+  raise
+ _log('bk iretcode=%s errinfo=%s has_playurl=%s'
+  % (p.get('iretcode'), str(p.get('errinfo', '') or '')[:200], bool(p.get('playurl'))))
  if int(p.get('iretcode', -1)) != 0:
   reason = str(p.get('errinfo', '') or '')
   # v11.2：版权封锁是"真不可用"（换源也没用），限流是"临时不可用"（必须退避重试），
@@ -505,6 +552,7 @@ def bk_playurls(channel_id, live_pid, defn='fhd'):
  elif isinstance(bu, str):
   urls += [x for x in re.split(r'[;,]', bu) if x.strip()]
  urls = [u for u in dict.fromkeys(urls) if u and '.cctv.' in u]
+ _log('bk playurls channel_id=%s count=%d' % (channel_id, len(urls)))
  if not urls: raise RuntimeError('no playurl')
  urls.sort(key=lambda u: (0 if 'bklive-' in u else 1, u))
  return urls
@@ -4005,6 +4053,16 @@ class Spider(SpiderBase):
   return {"page": 1, "pagecount": 1, "limit": len(cards), "total": len(cards), "list": cards}
 
  def playerContent(self, flag, id, vipFlags):
+  _log('playerContent entry flag=%s id=%s' % (flag, str(id)[:80]))
+  try:
+   result = self._playerContentRaw(flag, id, vipFlags)
+  except Exception:
+   _diag_exc('playerContent')
+   raise
+  _log('playerContent result has_url=%s' % bool((result or {}).get('url')))
+  return result
+
+ def _playerContentRaw(self, flag, id, vipFlags):
   raw_id = _one(id)
   if "playseek=" in raw_id:
    base_id, _, seek = raw_id.partition("playseek=")
@@ -4072,8 +4130,21 @@ class Spider(SpiderBase):
 
  # ---------------- 本地代理（取代本地 HTTP 服务） ----------------
  def localProxy(self, param):
-  # 统一走 raw 实现，再收敛成壳端认识的状态码，避免 Status null 闪退
-  return _proxy_safe(self._localProxyRaw(param))
+  _log('localProxy entry param_keys=%s type=%s slug=%s'
+   % (sorted(param.keys()) if isinstance(param, dict) else type(param).__name__,
+      (param.get('type') if isinstance(param, dict) else ''),
+      (param.get('slug') or param.get('id') or '') if isinstance(param, dict) else ''))
+  try:
+   result = _proxy_safe(self._localProxyRaw(param))
+  except Exception:
+   _diag_exc('localProxy')
+   raise
+  try:
+   _log('localProxy result status=%s mime=%s bytes=%s'
+    % (result[0], result[1], len(result[2]) if len(result) > 2 and result[2] else 0))
+  except Exception:
+   pass
+  return result
 
  def _localProxyRaw(self, param):
   try:
@@ -4121,6 +4192,7 @@ class Spider(SpiderBase):
       {"Location": direct, "Cache-Control": "no-store"}]
    return self._playlist(ch)
   except Exception as error:
+   _diag_exc('_localProxyRaw')
    return [500, "text/plain; charset=utf-8",
     "央视频: %s: %s" % (type(error).__name__, error)]
 
@@ -4149,6 +4221,7 @@ class Spider(SpiderBase):
    url = jce_timeshift_url(ch.pid, ch.sid, start, end,
     "fhd" if ch.defn == "auto" else ch.defn)
   except Exception as error:
+   _log('catchup failed slug=%s %s: %s' % (slug, type(error).__name__, error))
    return [503, "text/plain; charset=utf-8",
     "央视频: 回看取址失败 %s" % type(error).__name__]
   return self._ext_media("m3u8", {"url": url})
@@ -4189,11 +4262,15 @@ class Spider(SpiderBase):
   try:
    status, raw, _ = _http("GET", url, headers, None, 12)
   except Exception as error:
+   _log('ext_media m3u8 failed %s: %s' % (type(error).__name__, error))
    return [503, "text/plain; charset=utf-8",
     "央视频: m3u8 暂时错误 %s" % type(error).__name__]
+  _log('ext_media m3u8 HTTP %s bytes=%s' % (status, len(raw or b'')))
   if status != 200 or not raw:
    return [503, "text/plain; charset=utf-8", "央视频: m3u8 HTTP %d" % status]
   text = raw.decode("utf-8", "replace")
+  _log('ext_media m3u8 verify extm3u=%s head=%r'
+   % (text.lstrip().startswith("#EXTM3U"), text[:120]))
   if not text.lstrip().startswith("#EXTM3U"):
    # PHP fetch_m3u8 原理：鑒權過期回 403/HTML 不是清單，判失效不透傳
    return [503, "text/plain; charset=utf-8", "央视频: 上游非 m3u8（鉴权过期/地区限制）"]
@@ -4269,6 +4346,7 @@ class Spider(SpiderBase):
   return body if body.endswith("\n") else body + "\n"
 
  def _playlist(self, ch):
+  _log('playlist entry slug=%s mode=%s' % (ch.slug, ch.mode))
   """返回滚动播放列表。
 
         直播没有详情页可以预热，所以这里不再同步等握手：后台起刷新线程，

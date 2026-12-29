@@ -18,18 +18,44 @@ import base64
 import ssl
 import urllib.request
 import urllib.error
+import re
+import threading
+import traceback
 from datetime import datetime
 from urllib.parse import urlparse, urljoin, urlencode
 
-# ========== 日志 ==========
+# ========== 強制診斷日志 ==========
+DIAG_VERSION = 'diag-20261229-1'
 LOG_FILE = '/sdcard/Download/cctv.log'
+_DIAG_LOCK = threading.Lock()
+_DIAG_BANNER_DONE = [False]
+def _diag_sanitize(msg):
+    s = str(msg)
+    s = re.sub(r'https?://\S+', '<url>', s)
+    s = re.sub(r'(?i)(cKey|guid|token|sign|auth_key)=[^&\s]+', r'\1=<redacted>', s)
+    return s[:500]
 def log(msg):
+    line = f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')} [live_ysp.py] {_diag_sanitize(msg)}\n"
     try:
-        with open(LOG_FILE, 'a', encoding='utf-8') as f:
-            f.write(f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S")} {msg}\n')
-    except:
+        with _DIAG_LOCK:
+            with open(LOG_FILE, 'a', encoding='utf-8') as f:
+                if not _DIAG_BANNER_DONE[0]:
+                    _DIAG_BANNER_DONE[0] = True
+                    f.write(f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')} [live_ysp.py] === cctv diag {DIAG_VERSION} loaded ===\n")
+                f.write(line)
+    except Exception:
         pass
-    print(f'[CCTV] {msg}')
+    try:
+        print(f'[CCTV] {line}', end='')
+    except Exception:
+        pass
+def _diag_exc(where):
+    try:
+        tb = traceback.format_exc(limit=5)
+    except Exception:
+        tb = ''
+    log(f'{where} exception:\n{tb[-1500:]}')
+log(f'module import {DIAG_VERSION}')
 
 # ========== 导入 BaseSpider ==========
 try:
@@ -595,10 +621,14 @@ class Spider(BaseSpider):
             req = urllib.request.Request(url, headers=headers, method='GET')
             ctx = ssl._create_unverified_context()
             with urllib.request.urlopen(req, context=ctx, timeout=timeout) as resp:
-                return resp.read().decode('utf-8', errors='ignore'), resp.headers.get('Date', '')
+                body = resp.read().decode('utf-8', errors='ignore')
+                log(f'liveinfo HTTP {resp.status} bytes={len(body)}')
+                return body, resp.headers.get('Date', '')
         except urllib.error.HTTPError as e:
             try:
-                return e.read().decode('utf-8', errors='ignore'), e.headers.get('Date', '') if e.headers else ''
+                body = e.read().decode('utf-8', errors='ignore')
+                log(f'liveinfo HTTP {e.code} body[:200]={body[:200]!r}')
+                return body, e.headers.get('Date', '') if e.headers else ''
             except Exception:
                 return None, ''
         except Exception as e:
@@ -610,7 +640,9 @@ class Spider(BaseSpider):
         """僅接受 2xx 且正文以 #EXTM3U 開頭，鑒權過期 403/HTML 判失效。"""
         text = self._http_get(url, {'User-Agent': 'qqlive',
                                     'Referer': 'https://live.cctv.cn/'}, timeout=12)
-        if not text or not text.lstrip().startswith('#EXTM3U'):
+        ok = bool(text and text.lstrip().startswith('#EXTM3U'))
+        log(f'fetch_m3u8 verify extm3u={ok} bytes={len(text or "")} head={(text or "")[:120]!r}')
+        if not ok:
             return None
         return text
 
@@ -654,6 +686,7 @@ class Spider(BaseSpider):
         获取播放地址，直播时缓存（80秒），回看不缓存
         返回播放 URL（M3U8 地址），供 TVBox 播放器直接请求
         """
+        log(f"get_play_url entry channel={ch.get('name')} cnlid={ch.get('cnlid')} livepid={ch.get('livepid')} playseek={playseek} force={force}")
         is_live = (playseek is None or playseek == '')
         cache_file = os.path.join(CACHE_DIR, hashlib.md5(ch['cnlid'].encode()).hexdigest() + '.cache')
 
@@ -697,15 +730,18 @@ class Spider(BaseSpider):
         # header, correct >90s drift and retry once (ckey embeds timestamp)
         for attempt in range(2):
             url = "https://liveinfo.ysp.cctv.cn/?" + urlencode(params)
+            log(f"liveinfo request attempt={attempt} channel={ch['name']}")
             text, server_date = self._http_get_full(url, headers, timeout=15)
+            log(f"liveinfo response attempt={attempt} bytes={len(text or '')}")
             if not text:
                 log("liveinfo empty response")
                 return None
             try:
                 data = json.loads(text)
             except Exception as e:
-                log(f"liveinfo non-JSON: {text[:120]!r}")
+                log(f"liveinfo non-JSON {type(e).__name__}: {text[:200]!r}")
                 return None
+            log(f"liveinfo iretcode={data.get('iretcode')} errinfo={str(data.get('errinfo') or data.get('msg') or '')[:200]} has_playurl={bool(data.get('playurl'))}")
             if data.get('iretcode') == 0 and data.get('playurl'):
                 playurl = data['playurl']
                 log(f"获取播放地址成功: {ch['name']}")
@@ -785,7 +821,16 @@ class Spider(BaseSpider):
         return {'list': []}
 
     def playerContent(self, flag, id, vipFlags):
-        log(f"playerContent: flag={flag}, id={id}")
+        log(f"playerContent entry flag={flag} id={str(id)[:80]}")
+        try:
+            result = self._playerContentRaw(flag, id, vipFlags)
+        except Exception:
+            _diag_exc('playerContent')
+            raise
+        log(f"playerContent result has_url={bool((result or {}).get('url'))}")
+        return result
+
+    def _playerContentRaw(self, flag, id, vipFlags):
         pid, playseek = str(id), None
         if 'playseek=' in pid:
             pid, _, playseek = pid.partition('playseek=')
@@ -834,6 +879,7 @@ class Spider(BaseSpider):
 
     def localProxy(self, params):
         # liveContent 產生的 fun=cctv&id=<pid>[&playseek=...] 在此解析
+        log(f"localProxy entry params={str(params)[:200]}")
         try:
             if isinstance(params, str):
                 try:
@@ -848,13 +894,14 @@ class Spider(BaseSpider):
             if not ch:
                 return [404, "text/plain; charset=utf-8", "央视频: 未知频道 " + pid]
             text = self._resolve_m3u8(ch, playseek=playseek)
+            log(f"localProxy resolve id={pid} ok={text is not None} bytes={len(text or '')}")
             if text is None:
                 return [503, "text/plain; charset=utf-8",
                         "央视频: 取流失败（鉴权过期/地区限制）"]
             return [200, "application/vnd.apple.mpegurl", text,
                     {"Cache-Control": "no-cache, no-store"}]
         except Exception as e:
-            log(f"localProxy 异常: {e}")
+            _diag_exc('localProxy')
             return [500, "text/plain; charset=utf-8", f"央视频: {type(e).__name__}"]
 
     def destroy(self):
