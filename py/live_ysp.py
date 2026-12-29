@@ -17,6 +17,7 @@ import hashlib
 import base64
 import ssl
 import urllib.request
+import urllib.error
 from datetime import datetime
 from urllib.parse import urlparse, urljoin, urlencode
 
@@ -160,8 +161,23 @@ class CKeyManager:
         self.guardXorKey = bytes([0xB3, 0xC9, 0x53, 0xA0, 0x69, 0x13, 0xAD, 0x4D])
         self.standardAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='
         self.customAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-='
-        self.guid = ''
-        self.generate_guid()
+        self.clock_offset = 0
+        self.guid = self._persistent_guid()
+
+    def _persistent_guid(self):
+        # PHP get_persistent_guid(): same guid across requests
+        try:
+            path = os.path.join(CACHE_DIR, 'ysp_guid.txt')
+            if os.path.exists(path):
+                g = open(path).read().strip()
+                if len(g) == 32:
+                    return g
+            g = self.generate_guid()
+            with open(path, 'w') as f:
+                f.write(g)
+            return g
+        except Exception:
+            return self.generate_guid()
 
     def generate_guid(self):
         parts = [
@@ -453,9 +469,9 @@ class CKeyManager:
 
     def generate_ckey(self, cnlid, timestamp=None):
         if timestamp is None:
-            timestamp = int(time.time())
-        randFlag = base64.b64encode(os.urandom(18)).decode()
-        uuid4 = f"{random.getrandbits(16):04x}{random.getrandbits(16):04x}-{random.getrandbits(16):04x}-{random.getrandbits(16):04x}-{random.getrandbits(16):04x}-{random.getrandbits(16):04x}{random.getrandbits(16):04x}{random.getrandbits(16):04x}"
+            timestamp = int(time.time()) + self.clock_offset
+        randFlag = '_zj1A5Gh6QYcxWjIUGos2w=='  # PHP fixed value
+        uuid4 = '57eab0c4-2c58-44c6-8ae9-dd2757525dc5'  # PHP fixed value
         ck_guard_time = self.generate_ck_guard_time(timestamp, self.guid)
         params = {
             'Platform': 4330403,
@@ -473,7 +489,6 @@ class CKeyManager:
         return {'ckey': ckey, 'params': params}
 
     def build_live_params(self, cnlid, livepid, defn):
-        self.generate_guid()
         ckey_result = self.generate_ckey(cnlid)
         ckey = ckey_result['ckey']
         params = ckey_result['params']
@@ -573,6 +588,23 @@ class Spider(BaseSpider):
             log(f"urllib 请求失败: {e}")
             return None
 
+    def _http_get_full(self, url, headers=None, timeout=15):
+        # returns (text, Date header) for clock-offset detection like PHP
+        headers = headers or {}
+        try:
+            req = urllib.request.Request(url, headers=headers, method='GET')
+            ctx = ssl._create_unverified_context()
+            with urllib.request.urlopen(req, context=ctx, timeout=timeout) as resp:
+                return resp.read().decode('utf-8', errors='ignore'), resp.headers.get('Date', '')
+        except urllib.error.HTTPError as e:
+            try:
+                return e.read().decode('utf-8', errors='ignore'), e.headers.get('Date', '') if e.headers else ''
+            except Exception:
+                return None, ''
+        except Exception as e:
+            log(f"liveinfo request failed: {type(e).__name__}: {e}")
+            return None, ''
+
     # ---------- PHP fetch_m3u8 / fix_m3u8 ----------
     def _fetch_m3u8(self, url):
         """僅接受 2xx 且正文以 #EXTM3U 開頭，鑒權過期 403/HTML 判失效。"""
@@ -659,30 +691,48 @@ class Spider(BaseSpider):
                 log(f"回看时间解析失败: {e}")
                 return None
 
-        url = "https://liveinfo.ysp.cctv.cn?" + urlencode(params)
-        headers = {'User-Agent': 'qqlive', 'Accept': 'application/json'}
-        text = self._http_get(url, headers, timeout=15)
-        if not text:
-            log("获取接口返回空")
-            return None
-        try:
-            data = json.loads(text)
-            if data.get('iretcode') == 0:
-                playurl = data.get('playurl')
-                if playurl:
-                    log(f"获取播放地址成功: {ch['name']}")
-                    # 直播时缓存地址
+        headers = {'User-Agent': 'qqlive', 'Connection': 'Keep-Alive',
+                   'Accept': 'application/json'}
+        # PHP makeLiveRequest: on failure, estimate clock offset from Date
+        # header, correct >90s drift and retry once (ckey embeds timestamp)
+        for attempt in range(2):
+            url = "https://liveinfo.ysp.cctv.cn/?" + urlencode(params)
+            text, server_date = self._http_get_full(url, headers, timeout=15)
+            if not text:
+                log("liveinfo empty response")
+                return None
+            try:
+                data = json.loads(text)
+            except Exception as e:
+                log(f"liveinfo non-JSON: {text[:120]!r}")
+                return None
+            if data.get('iretcode') == 0 and data.get('playurl'):
+                playurl = data['playurl']
+                log(f"获取播放地址成功: {ch['name']}")
+                if is_live:
+                    try:
+                        with open(cache_file, 'w') as f:
+                            json.dump({'url': playurl, 'time': time.time()}, f)
+                    except Exception:
+                        pass
+                return playurl
+            log(f"liveinfo error: iretcode={data.get('iretcode')}, "
+                f"errinfo={data.get('errinfo') or data.get('msg')}")
+            if attempt == 0 and server_date and manager.clock_offset == 0:
+                try:
+                    from email.utils import parsedate_to_datetime
+                    diff = int(parsedate_to_datetime(server_date).timestamp() - time.time())
+                except Exception:
+                    diff = 0
+                if abs(diff) > 90:
+                    log(f"clock offset {diff}s, retrying corrected")
+                    manager.clock_offset = diff
                     if is_live:
-                        try:
-                            with open(cache_file, 'w') as f:
-                                json.dump({'url': playurl, 'time': time.time()}, f)
-                        except:
-                            pass
-                    return playurl
-            else:
-                log(f"接口错误: iretcode={data.get('iretcode')}, msg={data.get('msg')}")
-        except Exception as e:
-            log(f"解析响应失败: {e}")
+                        params = manager.build_live_params(ch['cnlid'], ch['livepid'], ch['defn'])
+                    else:
+                        params = manager.build_playback_params(ch['cnlid'], ch['livepid'], ch['defn'], timestamp)
+                    continue
+            return None
         return None
 
     # ========== 点播接口 ==========

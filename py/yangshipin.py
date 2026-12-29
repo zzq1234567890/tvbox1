@@ -480,10 +480,11 @@ def bk_playurls(channel_id, live_pid, defn='fhd'):
   'spflvaudio': '1', 'sphdrfps': '60' if is4k else '30', 'sphttps': '0',
   'spvcode': _spvcode(defn), 'spvideo': '4', 'stream': '3', 'system': '1',
   'sysver': 'ios27.3.1', 'uhd_flag': '4' if is4k else '0',
+  'cKey': t['cKey'], 'guid': t['guid'],
   'fntick': str(t['ts']), 'flowid': t['flowId'], 'playbacktime': '0',
  })
  st, body, _ = _http('GET', 'https://liveinfo.ysp.cctv.cn/?' + q,
-  {'User-Agent': 'qqlive', 'Accept': 'application/json'}, None, 6)
+  {'User-Agent': 'qqlive', 'Connection': 'Keep-Alive', 'Accept': 'application/json'}, None, 15)
  if st < 200 or st >= 300:
   raise RuntimeError('bk HTTP %d' % st)
  p = json.loads(body.decode('utf-8', 'replace'))
