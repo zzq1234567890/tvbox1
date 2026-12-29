@@ -101,7 +101,7 @@ except ImportError:
 
 # ================================================================ 強制診斷日志
 # 寫 /sdcard/Download/cctv.log（append），寫失敗不崩；不記完整播放地址/token/cKey。
-DIAG_VERSION = 'diag-20261229-1'
+DIAG_VERSION = 'diag-20261229-2'
 _DIAG_FILE = '/sdcard/Download/cctv.log'
 _DIAG_LOCK = threading.Lock()
 _DIAG_BANNER_DONE = [False]
@@ -135,11 +135,14 @@ def _log(msg):
  _diag_write(line)
 
 def _diag_exc(where):
+ import sys
+ et, ev, tb = sys.exc_info()
+ _log('%s exception %s: %s' % (where, et.__name__ if et else '?', ev))
  try:
-  tb = traceback.format_exc(limit=5)
+  for fr in traceback.extract_tb(tb)[-3:]:
+   _log('%s frame %s:%s %s: %s' % (where, fr.filename, fr.lineno, fr.name, fr.line))
  except Exception:
-  tb = ''
- _log('%s exception:\n%s' % (where, tb[-1500:]))
+  pass
 
 # 模組載入即寫版本首行，確認新版生效（無寫權限時靜默）
 _diag_write('%s [yangshipin.py] module import %s\n'
@@ -383,7 +386,9 @@ def jce_timeshift_url(pid, sid, start, end, stream='fhd'):
  if st < 200 or st >= 300:
   raise RuntimeError('jce HTTP %d' % st)
  resp_body = _unwrap(raw)
- if not resp_body: raise RuntimeError('bad response')
+ if not resp_body:
+  _log('jce bad response HTTP %s raw_bytes=%s head=%r' % (st, len(raw or b''), (raw or b'')[:80]))
+  raise JceUnavailable('jce bad response (empty unwrap)')
  m = R(resp_body).struct()
  err = m.get(0, 0)
  if err != 0:
@@ -3349,7 +3354,8 @@ def _refresh_native(ch):
   ch.mode = 'bk'
   _log('%s jce rate-limited, switch bk' % ch.slug)
   return _bk_refresh(ch)
- except JceUnavailable as e:
+ except (JceUnavailable, RuntimeError) as e:
+  if _is_rate_limit(str(e)) or _is_rights_restricted(str(e)): raise
   # jce 空地址：换 bk 试一次。bk 若也不可播，本拍就已经把两条原生路都试完了，
   # 给异常打上 both_failed 标记，_refresh_once 直接判死、不用再等第二拍
   # （冷启动首帧从 10s 级降到单拍，播放器不再空等 self.wait）。

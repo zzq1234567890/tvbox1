@@ -25,7 +25,7 @@ from datetime import datetime
 from urllib.parse import urlparse, urljoin, urlencode
 
 # ========== 強制診斷日志 ==========
-DIAG_VERSION = 'diag-20261229-1'
+DIAG_VERSION = 'diag-20261229-2'
 LOG_FILE = '/sdcard/Download/cctv.log'
 _DIAG_LOCK = threading.Lock()
 _DIAG_BANNER_DONE = [False]
@@ -50,11 +50,14 @@ def log(msg):
     except Exception:
         pass
 def _diag_exc(where):
+    import sys
+    et, ev, tb = sys.exc_info()
+    log(f'{where} exception {et.__name__ if et else "?"}: {ev}')
     try:
-        tb = traceback.format_exc(limit=5)
+        for fr in traceback.extract_tb(tb)[-3:]:
+            log(f'{where} frame {fr.filename}:{fr.lineno} {fr.name}: {fr.line}')
     except Exception:
-        tb = ''
-    log(f'{where} exception:\n{tb[-1500:]}')
+        pass
 log(f'module import {DIAG_VERSION}')
 
 # ========== 导入 BaseSpider ==========
@@ -842,7 +845,18 @@ class Spider(BaseSpider):
             return {'url': '', 'parse': 0, 'jx': 0}
         # 走本地代理：代理內取址、驗 #EXTM3U、fix 相對地址、過期重解析，
         # 播放器拿到的是可直接播的清單（catchup append 的 playseek 也在此對接）
-        base_proxy = self.getProxyUrl()
+        try:
+            base_proxy = self.getProxyUrl() or ''
+        except Exception as e:
+            log(f'getProxyUrl unavailable {type(e).__name__}: {e}, direct resolve')
+            base_proxy = ''
+        if not base_proxy:
+            # 容器無 getProxyUrl（影視實測）：直連取址回播放器，帶 qqlive 頭
+            direct = self._get_play_url(ch, playseek=playseek)
+            log(f'playerContent direct has_url={bool(direct)}')
+            return {'parse': 0, 'jx': 0, 'url': direct or '',
+                    'header': {'User-Agent': 'qqlive', 'Referer': 'https://live.cctv.cn/'},
+                    'format': 'application/x-mpegURL'}
         if not base_proxy.endswith(('?', '&')):
             base_proxy += '&'
         url = base_proxy + f'fun=cctv&id={pid}'
@@ -862,8 +876,11 @@ class Spider(BaseSpider):
         log("liveContent 被调用（备用）")
         try:
             lines = ['#EXTM3U']
-            base_proxy = self.getProxyUrl()
-            if not base_proxy.endswith(('?', '&')):
+            try:
+                base_proxy = self.getProxyUrl() or ''
+            except Exception:
+                base_proxy = ''
+            if base_proxy and not base_proxy.endswith(('?', '&')):
                 base_proxy += '&'
             for group_name, ids in CHANNEL_GROUPS.items():
                 lines.append(f'\n#  {group_name}\n')
