@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-央视频（点播+直播，稳定版）
-- 采用 PHP 版成功逻辑：直播短时缓存（80s）
-- playerContent 返回播放 URL，而非 M3U8 内容
-- 完整加密算法，与 PHP 版一致
+央视频（点播+直播，按 yspios.php 修復）
+- 直播只走 liveinfo.ysp.cctv.cn（EVENT 直播流）；JCE 25312 只用於顯式回看，
+  它回的是固定區間 VOD 切片，絕不能當直播源（會播成回看）
+- 參數/appVer/spvcode 按 defn 動態生成（4K/8K defn=auto）；guid 持久化；
+  伺服器 Date 校時重試；播單驗證（2xx 且 #EXTM3U）後才快取（180s），
+  快取鑑權過期自動作廢重取（最多 2 次）；localProxy 回固定絕對地址的 m3u8
 """
 
 import sys
@@ -16,7 +18,12 @@ import binascii
 import hashlib
 import base64
 import ssl
+import re
 import urllib.request
+import urllib.error
+import tempfile
+import gzip
+from email.utils import parsedate_to_datetime
 from datetime import datetime
 from urllib.parse import urlparse, urljoin, urlencode
 
@@ -64,10 +71,10 @@ CHANNELS = {
     'cctv14':    {'name': 'CCTV14',    'cnlid': '2027248901', 'livepid': '600001809', 'defn': 'fhd'},
     'cctv15':    {'name': 'CCTV15',    'cnlid': '2027249001', 'livepid': '600001815', 'defn': 'fhd'},
     'cctv16':    {'name': 'CCTV16',    'cnlid': '2027249101', 'livepid': '600098637', 'defn': 'fhd'},
-    'cctv164k':  {'name': 'CCTV16(4K)',    'cnlid': '2027249301', 'livepid': '600099502', 'defn': 'fhd'},
+    'cctv164k':  {'name': 'CCTV16(4K)',    'cnlid': '2027249301', 'livepid': '600099502', 'defn': 'auto'},
     'cctv17':    {'name': 'CCTV17',    'cnlid': '2027249401', 'livepid': '600001810', 'defn': 'fhd'},
-    'cctv4k':    {'name': 'CCTV4K',        'cnlid': '2029810301', 'livepid': '600002264', 'defn': 'fhd'},
-    'cctv8k':    {'name': 'CCTV8K',        'cnlid': '2026774101', 'livepid': '600156816', 'defn': 'fhd'},
+    'cctv4k':    {'name': 'CCTV4K',        'cnlid': '2029810301', 'livepid': '600002264', 'defn': 'auto'},
+    'cctv8k':    {'name': 'CCTV8K',        'cnlid': '2026774101', 'livepid': '600156816', 'defn': 'auto'},
     'cgtn':      {'name': 'CGTN',           'cnlid': '2024181701', 'livepid': '600014550', 'defn': 'fhd'},
     'cgtnfy':    {'name': 'CGTN法语频道',   'cnlid': '2024181801', 'livepid': '600084704', 'defn': 'fhd'},
     'cgtney':    {'name': 'CGTN俄语频道',   'cnlid': '2024181901', 'livepid': '600084758', 'defn': 'fhd'},
@@ -137,12 +144,45 @@ CHANNEL_GROUPS = {
                 'cctvystq','cctvdszn','cctvwsjk','gxpd']
 }
 
-CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cache')
+try:
+    _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+except Exception:
+    _BASE_DIR = tempfile.gettempdir()
+CACHE_DIR = os.path.join(_BASE_DIR, 'cache')
 try:
     os.makedirs(CACHE_DIR, 0o755, True)
-except:
-    pass
-CACHE_LIVE_TIMEOUT = 80  # 秒
+except Exception:
+    CACHE_DIR = tempfile.gettempdir()
+CACHE_LIVE_TIMEOUT = 180  # 秒（php 版；且每次用前驗證播單，過期即作廢）
+
+def _persistent_guid():
+    # php: sys_get_temp_dir()/ysp_guid.txt，32 hex 持久化，避免每次換設備
+    for d in (tempfile.gettempdir(), CACHE_DIR):
+        try:
+            f = os.path.join(d, 'ysp_guid.txt')
+            if os.path.isfile(f):
+                g = open(f).read().strip()
+                if len(g) == 32:
+                    return g
+            g = os.urandom(16).hex()
+            with open(f, 'w') as fh:
+                fh.write(g)
+            return g
+        except Exception:
+            continue
+    return os.urandom(16).hex()
+
+_CLOCK_OFFSET = [0]  # 伺服器 Date 估算的時鐘偏差（秒），cKey 含時間戳
+
+def _spvcode(defn):
+    is4k = defn == 'auto' or re.search(r'(4k|8k|hdr)', defn or '', re.I)
+    height = 2160 if is4k else 1080
+    frames = [30, 60, 90, 120] if is4k else [30, 60]
+    s = ','.join('%d:%d' % (f, height) for f in frames)
+    return base64.b64encode(('H(%s|%s);2(%s|%s)' % (s, s, s, s)).encode()).decode()
+
+def _is_4k(defn):
+    return defn == 'auto' or bool(re.search(r'(4k|8k|hdr)', defn or '', re.I))
 
 # ========== 加密类（与 PHP 版完全一致） ==========
 class CKeyManager:
@@ -164,16 +204,7 @@ class CKeyManager:
         self.generate_guid()
 
     def generate_guid(self):
-        parts = [
-            format(random.getrandbits(32), '08x'),
-            format(random.getrandbits(16), '04x'),
-            format(random.getrandbits(16), '04x'),
-            format(random.getrandbits(16), '04x'),
-            format(random.getrandbits(48), '012x')
-        ]
-        self.guid = ''.join(parts)
-        if len(self.guid) != 32:
-            self.guid = self.guid.ljust(32, '0')
+        self.guid = _persistent_guid()
         return self.guid
 
     def get_guid(self):
@@ -453,9 +484,9 @@ class CKeyManager:
 
     def generate_ckey(self, cnlid, timestamp=None):
         if timestamp is None:
-            timestamp = int(time.time())
-        randFlag = base64.b64encode(os.urandom(18)).decode()
-        uuid4 = f"{random.getrandbits(16):04x}{random.getrandbits(16):04x}-{random.getrandbits(16):04x}-{random.getrandbits(16):04x}-{random.getrandbits(16):04x}-{random.getrandbits(16):04x}{random.getrandbits(16):04x}{random.getrandbits(16):04x}"
+            timestamp = int(time.time()) + _CLOCK_OFFSET[0]
+        randFlag = '_zj1A5Gh6QYcxWjIUGos2w=='
+        uuid4 = '57eab0c4-2c58-44c6-8ae9-dd2757525dc5'
         ck_guard_time = self.generate_ck_guard_time(timestamp, self.guid)
         params = {
             'Platform': 4330403,
@@ -463,7 +494,7 @@ class CKeyManager:
             'Sdtfrom': 'dcgh',
             'vid': cnlid,
             'guid': self.guid,
-            'appVer': 'V8.22.1035.3031',
+            'appVer': 'V8.26.1035.3075',
             'randFlag': randFlag,
             'uuid4': uuid4,
             'ck_guard_time': ck_guard_time
@@ -473,61 +504,174 @@ class CKeyManager:
         return {'ckey': ckey, 'params': params}
 
     def build_live_params(self, cnlid, livepid, defn):
-        self.generate_guid()
+        # guid 不再每次重生（php 持久化）；參數與 yspios.php doLiveRequest 一致
         ckey_result = self.generate_ckey(cnlid)
         ckey = ckey_result['ckey']
         params = ckey_result['params']
-
-        flowid = f"{random.getrandbits(16):04X}{random.getrandbits(16):04X}-{random.getrandbits(16):04X}-{random.getrandbits(16):04X}-{random.getrandbits(16):04X}-{random.getrandbits(16):04X}{random.getrandbits(16):04X}{random.getrandbits(16):04X}_4330403"
-        spvcode = "MSgzMDoyMTYwLDYwOjIxNjB8MzA6MjE2MCw2MDoyMTYwKTsyKDMwOjIxNjAsNjA6MjE2MHwzMDoyMTYwLDYwOjIxNjAp"
-
+        import uuid as _uuid
+        flowid = '%s_4330403' % str(_uuid.uuid4()).upper()
+        is4k = _is_4k(defn)
         return {
-            "atime": "120",
-            "livepid": livepid,
-            "cnlid": cnlid,
-            "appVer": "V8.22.1035.3031",
-            "app_version": "300090",
-            "caplv": "1",
-            "cmd": "2",
-            "defn": defn,
-            "device": "iPhone",
-            "encryptVer": "4.2",
-            "getpreviewinfo": "0",
-            "hevclv": "33",
-            "lang": "zh-Hans_JP",
-            "livequeue": "0",
-            "logintype": "1",
-            "nettype": "1",
-            "newnettype": "1",
-            "newplatform": "4330403",
-            "platform": "4330403",
-            "sdtfrom": "v3021",
-            "spacode": "23",
-            "spaudio": "1",
-            "spdemuxer": "6",
-            "spdrm": "2",
-            "spdynamicrange": "7",
-            "spflv": "1",
-            "spflvaudio": "1",
-            "sphdrfps": "60",
-            "sphttps": "0",
-            "spvcode": spvcode,
-            "spvideo": "4",
-            "stream": "1",
-            "system": "1",
-            "sysver": "ios18.2.1",
-            "uhd_flag": "4",
-            "cKey": ckey,
-            "guid": self.guid,
-            "fntick": str(params['Timestamp']),
-            "flowid": flowid,
-            "playbacktime": "0"
+            "atime": "120", "livepid": livepid, "cnlid": cnlid,
+            "appVer": "V8.26.1035.3075", "app_version": "3.5.9.23910",
+            "caplv": "1", "cmd": "2", "defn": defn, "device": "iPhone",
+            "adjust": "1", "qqlog": "0", "qq": "0", "openid": "",
+            "encryptVer": "4.2", "getpreviewinfo": "0",
+            "hevclv": "33" if is4k else "0", "lang": "zh-Hans_TW",
+            "livequeue": "0", "logintype": "3", "nettype": "1",
+            "newnettype": "1", "newplatform": "4330403", "platform": "4330403",
+            "sdtfrom": "v3021", "spacode": "23", "spaudio": "1",
+            "spdemuxer": "14", "spdrm": "2",
+            "spdynamicrange": "7" if is4k else "1", "spflv": "1",
+            "spflvaudio": "1", "sphdrfps": "60" if is4k else "30",
+            "sphttps": "0", "spvcode": _spvcode(defn), "spvideo": "4",
+            "stream": "3", "system": "1", "sysver": "ios27.3.1",
+            "uhd_flag": "4" if is4k else "0", "cKey": ckey,
+            "guid": self.guid, "fntick": str(params['Timestamp']),
+            "flowid": flowid, "playbacktime": "0",
         }
 
     def build_playback_params(self, cnlid, livepid, defn, playback_timestamp):
         params = self.build_live_params(cnlid, livepid, defn)
         params['playbacktime'] = str(playback_timestamp)
         return params
+
+
+# ========== JCE 25312（僅顯式回看；直播絕不走，見 php 版說明） ==========
+class _JceW:
+    def __init__(self): self.b = bytearray()
+    def head(self, t, tag):
+        if tag < 15: self.b.append(((tag & 0xf) << 4) | (t & 0xf))
+        else: self.b.append(0xf0 | (t & 0xf)); self.b.append(tag & 0xff)
+    def byte(self, v, tag):
+        if int(v) == 0: self.head(12, tag)
+        else: self.head(0, tag); self.b += struct.pack('>b', int(v))
+    def short(self, v, tag):
+        v = int(v)
+        if -128 <= v <= 127: self.byte(v, tag)
+        else: self.head(1, tag); self.b += struct.pack('>h', v)
+    def int(self, v, tag):
+        v = int(v)
+        if -32768 <= v <= 32767: self.short(v, tag)
+        else: self.head(2, tag); self.b += struct.pack('>i', v)
+    def long(self, v, tag):
+        v = int(v)
+        if -2147483648 <= v <= 2147483647: self.int(v, tag)
+        else: self.head(3, tag); self.b += struct.pack('>q', v)
+    def string(self, s, tag):
+        if s is None: return
+        d = str(s).encode()
+        if len(d) > 255: self.head(7, tag); self.b += struct.pack('>I', len(d)) + d
+        else: self.head(6, tag); self.b.append(len(d)); self.b += d
+    def float(self, v, tag): self.head(4, tag); self.b += struct.pack('>f', float(v))
+    def double(self, v, tag): self.head(5, tag); self.b += struct.pack('>d', float(v))
+    def bytes(self, data, tag):
+        self.head(13, tag); self.head(0, 0); self.int(len(data), 0); self.b += data
+    def struct(self, fn, tag): self.head(10, tag); fn(self); self.head(11, 0)
+    def list0(self, tag): self.head(9, tag); self.int(0, 0)
+    def out(self): return bytes(self.b)
+
+class _JceR:
+    def __init__(self, data): self.d = data; self.p = 0
+    def rem(self): return len(self.d) - self.p
+    def get(self, n):
+        if self.p + n > len(self.d): raise EOFError('JCE EOF')
+        b = self.d[self.p:self.p+n]; self.p += n; return b
+    def head(self):
+        b = self.get(1)[0]; t, tag = b & 0xf, (b & 0xf0) >> 4
+        if tag == 15: tag = self.get(1)[0]
+        return t, tag
+    def value(self, t):
+        if t == 0: return struct.unpack('>b', self.get(1))[0]
+        if t == 1: return struct.unpack('>h', self.get(2))[0]
+        if t == 2: return struct.unpack('>i', self.get(4))[0]
+        if t == 3: return struct.unpack('>q', self.get(8))[0]
+        if t == 4: return struct.unpack('>f', self.get(4))[0]
+        if t == 5: return struct.unpack('>d', self.get(8))[0]
+        if t == 6: return self.get(self.get(1)[0]).decode('utf-8', 'replace')
+        if t == 7: return self.get(struct.unpack('>I', self.get(4))[0]).decode('utf-8', 'replace')
+        if t == 8:
+            n = self._int(); return [(self._fv(), self._fv()) for _ in range(n)]
+        if t == 9:
+            n = self._int(); return [self._fv() for _ in range(n)]
+        if t == 10: return self.struct()
+        if t == 11: return None
+        if t == 12: return 0
+        if t == 13:
+            self.head(); return self.get(self._int())
+        raise ValueError('JCE type %d' % t)
+    def _fv(self): t, _ = self.head(); return self.value(t)
+    def _int(self): t, _ = self.head(); return int(self.value(t))
+    def struct(self):
+        m = {}
+        while self.rem() > 0:
+            t, tag = self.head()
+            if t == 11: break
+            m[tag] = self.value(t)
+        return m
+
+def _jce_qua(w, guid):
+    w.string('3.2.7.26212', 0); w.string('302070', 1); w.int(1080, 2)
+    w.int(2400, 3); w.int(3, 4); w.string('12', 5); w.int(1, 6); w.int(1, 7)
+    w.int(420, 8); w.string('10070', 9)
+    for i in range(10, 15): w.string('', i)
+    w.struct(lambda ww: (ww.int(0, 0), ww.byte(0, 1), ww.string('', 2)), 15)
+    for i in (16, 17, 18): w.string('', i)
+    w.struct(lambda ww: (ww.int(0, 0), ww.float(0, 1), ww.float(0, 2), ww.double(0, 3)), 19)
+    w.string(guid[:16], 20); w.string('Pixel 6', 21); w.int(1, 22)
+    for i in range(23, 27): w.int(0, i)
+    w.string('', 27); w.string('', 28); w.string(guid, 29)
+
+def _jce_wrap(cmd, body, reqid, guid):
+    w = _JceW()
+    def head(ww):
+        ww.int(reqid, 0); ww.int(cmd, 1)
+        ww.struct(lambda x: _jce_qua(x, guid), 2)
+        ww.string('1200013', 3); ww.string(guid, 4)
+        ww.list0(5); ww.struct(lambda x: None, 6); ww.list0(7)
+        ww.int(0, 8); ww.int(0, 9); ww.int(0, 10)
+    w.struct(head, 0); w.bytes(body, 1)
+    reqcmd = w.out()
+    inner = b'\x26' + struct.pack('>I', len(reqcmd) + 17) + b'\x01' + b'\x00' * 10 + reqcmd + b'\x28'
+    out = bytearray(b'\x13' + struct.pack('>I', 0) + struct.pack('>H', 2) + struct.pack('>H', 0xFF01))
+    out += struct.pack('>H', cmd) + struct.pack('>H', 0) + struct.pack('>q', reqid)
+    out += struct.pack('>I', 531) + struct.pack('>I', 10012) + struct.pack('>q', 0)
+    g = guid.encode()[:32]; out += g + b'\x00' * (32 - len(g))
+    out += bytes([1]) + struct.pack('>I', 302070) + b'\x00' * 6
+    out += b'\x00' + struct.pack('>H', 0) + struct.pack('>H', 0)
+    out += struct.pack('>I', len(inner)) + gzip.compress(inner) + b'\x03'
+    struct.pack_into('>I', out, 1, len(out))
+    return bytes(out)
+
+def _jce_unwrap(data):
+    if len(data) < 90 or data[0] != 0x13: return None
+    payload = data[89:-1]
+    if data[24] & 2:
+        try: payload = gzip.decompress(payload)
+        except Exception: return None
+    if len(payload) < 17 or payload[:1] != b'\x26' or payload[-1:] != b'\x28': return None
+    try: return _JceR(payload[16:-1]).struct().get(1) or b''
+    except Exception: return None
+
+def jce_timeshift_url(pid, sid, start, end, stream='fhd'):
+    guid = _persistent_guid()
+    w = _JceW(); w.string(pid, 0); w.string(sid, 1)
+    w.long(start, 2); w.long(end, 3); w.string(stream, 4)
+    reqid = int(time.time() * 1000) % 2147483647 or 1
+    packet = _jce_wrap(25312, w.out(), reqid, guid)
+    req = urllib.request.Request('https://jacc.ysp.cctv.cn', data=packet,
+        headers={'Content-Type': 'application/octet-stream'}, method='POST')
+    with urllib.request.urlopen(req, context=ssl._create_unverified_context(), timeout=12) as r:
+        if r.status < 200 or r.status >= 300: raise RuntimeError('JCE HTTP %d' % r.status)
+        raw = r.read()
+    b = _jce_unwrap(raw)
+    if b is None: raise RuntimeError('JCE unwrap failed')
+    m = _JceR(b).struct()
+    if m.get(0, -1) != 0: raise RuntimeError('JCE errCode=%s' % m.get(0))
+    url = m.get(2) or ''
+    if not url: raise RuntimeError('JCE empty url')
+    if 'liverecord.video.cloud.cctv.com' in url: raise RuntimeError('JCE dead cdn')
+    return url
 
 # ========== Spider 类 ==========
 class Spider(BaseSpider):
@@ -540,95 +684,143 @@ class Spider(BaseSpider):
     def init(self, extend):
         log(f"init 被调用，extend={extend}")
 
-    # ---------- 网络请求（优先 self.fetch） ----------
-    def _http_get(self, url, headers=None, timeout=15):
-        if headers is None:
-            headers = {}
+    # ---------- 网络请求 ----------
+    def _http_full(self, url, headers=None, timeout=15):
+        """回 (status, text, headers)；失敗 status=0。優先容器 fetch。"""
+        headers = headers or {}
         try:
             if hasattr(self, 'fetch'):
                 resp = self.fetch(url, headers=headers, timeout=timeout)
-                if hasattr(resp, 'text'):
-                    return resp.text
-                elif hasattr(resp, 'content'):
-                    return resp.content.decode('utf-8', errors='ignore')
-                elif resp is not None:
-                    return str(resp)
+                if resp is not None:
+                    status = getattr(resp, 'status_code', None) or getattr(resp, 'status', None) or 200
+                    text = getattr(resp, 'text', None)
+                    if text is None:
+                        c = getattr(resp, 'content', b'') or b''
+                        text = c.decode('utf-8', 'ignore') if isinstance(c, bytes) else str(c)
+                    hdrs = getattr(resp, 'headers', None) or {}
+                    try: hdrs = dict(hdrs)
+                    except Exception: hdrs = {}
+                    return int(status), text, hdrs
         except Exception as e:
             log(f"self.fetch 失败: {e}")
         try:
             req = urllib.request.Request(url, headers=headers, method='GET')
             ctx = ssl._create_unverified_context()
             with urllib.request.urlopen(req, context=ctx, timeout=timeout) as resp:
-                return resp.read().decode('utf-8', errors='ignore')
+                return resp.status, resp.read().decode('utf-8', 'ignore'), dict(resp.headers)
+        except urllib.error.HTTPError as e:
+            try: body = e.read().decode('utf-8', 'ignore')
+            except Exception: body = ''
+            return e.code, body, dict(e.headers or {})
         except Exception as e:
             log(f"urllib 请求失败: {e}")
+            return 0, '', {}
+
+    def _http_get(self, url, headers=None, timeout=15):
+        st, text, _ = self._http_full(url, headers, timeout)
+        return text if st else None
+
+    def _fetch_m3u8(self, url):
+        # php fetch_m3u8：僅 2xx 且 #EXTM3U 開頭才算有效（鑑權過期 403/HTML 判失效）
+        st, text, _ = self._http_full(url, {
+            'User-Agent': 'qqlive', 'Referer': 'https://live.cctv.cn/'}, timeout=12)
+        if st < 200 or st >= 300 or not text or not text.lstrip().startswith('#EXTM3U'):
             return None
+        return text
 
-    # ---------- 获取播放地址 ----------
-    def _get_play_url(self, ch, playseek=None):
-        """
-        获取播放地址，直播时缓存（80秒），回看不缓存
-        返回播放 URL（M3U8 地址），供 TVBox 播放器直接请求
-        """
-        is_live = (playseek is None or playseek == '')
-        cache_file = os.path.join(CACHE_DIR, hashlib.md5(ch['cnlid'].encode()).hexdigest() + '.cache')
-
-        if is_live:
-            # 尝试从缓存读取
-            if os.path.exists(cache_file):
-                try:
-                    with open(cache_file, 'r') as f:
-                        data = json.load(f)
-                        if time.time() - data['time'] <= CACHE_LIVE_TIMEOUT:
-                            log(f"缓存命中: {ch['name']}")
-                            return data['url']
-                except:
-                    pass
-            log(f"缓存未命中或过期: {ch['name']}")
-
-        # 获取新地址
-        manager = CKeyManager()
-        if is_live:
-            params = manager.build_live_params(ch['cnlid'], ch['livepid'], ch['defn'])
-        else:
-            try:
-                parts = playseek.split('-')
-                if len(parts) < 1:
-                    log(f"回看参数错误: {playseek}")
-                    return None
-                start_dt = datetime.strptime(parts[0], '%Y%m%d%H%M%S')
-                timestamp = int(start_dt.timestamp())
-                params = manager.build_playback_params(ch['cnlid'], ch['livepid'], ch['defn'], timestamp)
-            except Exception as e:
-                log(f"回看时间解析失败: {e}")
-                return None
-
-        url = "https://bkliveinfo.ysp.cctv.cn?" + urlencode(params)
-        headers = {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15',
-                   'Accept': 'application/json'}
-        text = self._http_get(url, headers, timeout=15)
-        if not text:
-            log("获取接口返回空")
-            return None
-        try:
-            data = json.loads(text)
-            if data.get('iretcode') == 0:
-                playurl = data.get('playurl')
-                if playurl:
-                    log(f"获取播放地址成功: {ch['name']}")
-                    # 直播时缓存地址
-                    if is_live:
-                        try:
-                            with open(cache_file, 'w') as f:
-                                json.dump({'url': playurl, 'time': time.time()}, f)
-                        except:
-                            pass
-                    return playurl
+    @staticmethod
+    def _fix_m3u8(text, base_url):
+        out = []
+        for ln in text.splitlines():
+            t = ln.strip()
+            if not t or t.startswith('#'):
+                out.append(ln)
             else:
-                log(f"接口错误: iretcode={data.get('iretcode')}, msg={data.get('msg')}")
-        except Exception as e:
-            log(f"解析响应失败: {e}")
+                out.append(urljoin(base_url, t))
+        return '\n'.join(out) + '\n'
+
+    def _resolve_live_url(self, ch):
+        """liveinfo 取址；失敗且伺服器 Date 偏差>90s 時校時重試一次（php 邏輯）。"""
+        for attempt in range(2):
+            manager = CKeyManager()
+            params = manager.build_live_params(ch['cnlid'], ch['livepid'], ch['defn'])
+            url = "https://liveinfo.ysp.cctv.cn/?" + urlencode(params)
+            st, text, hdrs = self._http_full(url, {
+                'User-Agent': 'qqlive', 'Connection': 'Keep-Alive',
+                'Accept': 'application/json'}, timeout=15)
+            server_date = ''
+            for k, v in (hdrs or {}).items():
+                if str(k).lower() == 'date':
+                    server_date = v
+            try:
+                data = json.loads(text) if text else {}
+            except Exception:
+                data = {}
+            if data.get('iretcode') == 0 and data.get('playurl'):
+                return data['playurl']
+            log(f"liveinfo 失败: http={st} iretcode={data.get('iretcode')} {data.get('errinfo') or ''}")
+            if attempt == 0 and _CLOCK_OFFSET[0] == 0 and server_date:
+                try:
+                    diff = int(parsedate_to_datetime(server_date).timestamp()) - int(time.time())
+                except Exception:
+                    diff = 0
+                if abs(diff) > 90:
+                    _CLOCK_OFFSET[0] = diff
+                    log(f"時鐘偏差約 {diff}s，校正後重試")
+                    continue
+            return None
         return None
+
+    def _get_playlist(self, ch, playseek=None):
+        """回 (play_url, fixed_m3u8) 或 (None, None)。
+        直播：快取 180s 但用前驗證，失效作廢；最多重取 2 次，驗證通過才快取。
+        回看（playseek 明確給定）：JCE 時移，不快取。"""
+        if playseek:
+            try:
+                parts = str(playseek).split('-')
+                start_dt = datetime.strptime(parts[0], '%Y%m%d%H%M%S')
+                start = int(start_dt.timestamp())
+                end = start + 7200
+                if len(parts) > 1 and parts[1]:
+                    end = int(datetime.strptime(parts[1], '%Y%m%d%H%M%S').timestamp())
+                stream = 'fhd' if ch['defn'] == 'auto' else ch['defn']
+                url = jce_timeshift_url(ch['livepid'], ch['cnlid'], start, end, stream)
+                text = self._fetch_m3u8(url)
+                if text:
+                    return url, self._fix_m3u8(text, url)
+            except Exception as e:
+                log(f"JCE 回看失败: {e}")
+            return None, None
+        cache_file = os.path.join(CACHE_DIR, hashlib.md5(ch['cnlid'].encode()).hexdigest() + '.cache')
+        try:
+            with open(cache_file) as f:
+                data = json.load(f)
+            if time.time() - data['time'] <= CACHE_LIVE_TIMEOUT and data.get('url'):
+                text = self._fetch_m3u8(data['url'])
+                if text:
+                    return data['url'], self._fix_m3u8(text, data['url'])
+                log(f"快取鑑權過期，作廢重取: {ch['name']}")
+            os.remove(cache_file)
+        except Exception:
+            pass
+        for attempt in range(2):
+            url = self._resolve_live_url(ch)
+            if not url:
+                break
+            text = self._fetch_m3u8(url)
+            if text:
+                try:
+                    with open(cache_file, 'w') as f:
+                        json.dump({'url': url, 'time': time.time()}, f)
+                except Exception:
+                    pass
+                return url, self._fix_m3u8(text, url)
+            log(f"播單拉取失败 #{attempt + 1}: {ch['name']}")
+        return None, None
+
+    def _get_play_url(self, ch, playseek=None):
+        url, _ = self._get_playlist(ch, playseek)
+        return url
 
     # ========== 点播接口 ==========
     def homeContent(self, filter):
@@ -681,27 +873,43 @@ class Spider(BaseSpider):
 
     def playerContent(self, flag, id, vipFlags):
         log(f"playerContent: flag={flag}, id={id}")
-        ch = CHANNELS.get(id)
+        # id 可能帶 playseek 後綴（殼端回看格式 id@start-end 或 id|start-end）
+        pid, playseek = str(id or ''), None
+        for sep in ('@', '|'):
+            if sep in pid:
+                pid, playseek = pid.split(sep, 1)
+                break
+        ch = CHANNELS.get(pid)
         if not ch:
-            log(f"频道不存在: {id}")
-            return {'url': '', 'parse': 0, 'jx': 0}
-
-        # 直接获取播放 URL，让 TVBox 播放器自行请求 M3U8
-        play_url = self._get_play_url(ch, playseek=None)
+            return {'parse': 0, 'jx': 0, 'url': ''}
+        header = {'User-Agent': 'qqlive', 'Referer': 'https://live.cctv.cn/'}
+        # 優先走 localProxy 回已驗證、絕對地址的 m3u8（php 版做法），
+        # 避免播放器拿短時效 playurl 時鑑權已過期、相對段地址解析錯位
+        try:
+            base = self.getProxyUrl() or ''
+        except Exception:
+            base = ''
+        if base:
+            sep = '&' if '?' in base else '?'
+            q = 'fun=cctv&id=' + pid
+            if playseek:
+                q += '&playseek=' + playseek
+            return {'parse': 0, 'jx': 0, 'url': base + sep + q,
+                    'header': header, 'format': 'application/x-mpegURL'}
+        play_url = self._get_play_url(ch, playseek=playseek)
         if play_url:
-            log(f"返回播放 URL: {play_url[:80]}...")
-            return {
-                'parse': 0,
-                'jx': 0,
-                'url': play_url,
-                'header': {
-                    'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15',
-                    'Referer': 'https://ysp.cctv.cn/'
-                }
-            }
-        else:
-            log("获取播放 URL 失败")
-            return {'url': '', 'parse': 0, 'jx': 0}
+            return {'parse': 0, 'jx': 0, 'url': play_url, 'header': header,
+                    'format': 'application/x-mpegURL'}
+        return {'parse': 0, 'jx': 0, 'url': ''}
+
+    def searchContent(self, key, quick, pg="1"):
+        kw = (key or '').strip().lower()
+        videos = [{'vod_id': pid, 'vod_name': ch['name'], 'vod_pic': '',
+                   'vod_remarks': '直播'}
+                  for pid, ch in CHANNELS.items()
+                  if kw and (kw in ch['name'].lower() or kw in pid)]
+        return {'list': videos, 'page': 1, 'pagecount': 1,
+                'limit': len(videos), 'total': len(videos)}
 
     # ========== 直播模式（备用） ==========
     def liveContent(self, url):
@@ -724,7 +932,34 @@ class Spider(BaseSpider):
             return "#EXTM3U\n#EXTINF:-1,加载失败\nhttp://127.0.0.1/error.m3u8"
 
     def localProxy(self, params):
-        return [500, "application/vnd.apple.mpegurl", "#EXTM3U\n#EXT-X-ENDLIST"]
+        # 殼端參數可能是 dict / JSON 字串 / list 值，統一歸一化
+        if isinstance(params, str):
+            try: params = json.loads(params)
+            except Exception: params = {}
+        if not isinstance(params, dict):
+            params = {}
+        q = {}
+        for k, v in params.items():
+            q[str(k)] = str(v[0] if isinstance(v, (list, tuple)) and v else v or '')
+        pid = q.get('id') or q.get('slug') or ''
+        ch = CHANNELS.get(pid)
+        if not ch:
+            return [404, "text/plain; charset=utf-8", "央视频: 未知频道 " + pid]
+        playseek = q.get('playseek') or ''
+        if not playseek and q.get('ts'):
+            # php ?ts=<分鐘>：回看窗口 [now-ts*60, now]
+            try:
+                end = int(time.time()); start = end - max(1, int(q['ts'])) * 60
+                playseek = '%s-%s' % (
+                    datetime.fromtimestamp(start).strftime('%Y%m%d%H%M%S'),
+                    datetime.fromtimestamp(end).strftime('%Y%m%d%H%M%S'))
+            except Exception:
+                playseek = ''
+        url, text = self._get_playlist(ch, playseek=playseek or None)
+        if not text:
+            return [503, "text/plain; charset=utf-8", "央视频: 获取播放地址失败 " + pid]
+        return [200, "application/vnd.apple.mpegurl", text,
+                {"Cache-Control": "no-cache, no-store"}]
 
     def destroy(self):
         log("Spider 销毁")

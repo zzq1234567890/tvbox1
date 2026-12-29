@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-央视频直播 - 单源多模式版 (JCE 25312 / bkliveinfo)，TVBox / FongMi / VodPlus 爬虫版
+央视频直播 - 单源多模式版 (liveinfo 直播 / JCE 25312 僅回看，按 yspios.php 修復)，TVBox / FongMi / VodPlus 爬虫版
 
 用法一：当直播源（live 里填）
 {
@@ -44,8 +44,8 @@ ext 可选：
 多模式兼容说明：
 - 出网：普通请求统一走 _http()，GET 优先借容器 self.fetch()，失败或 POST 回落 urllib，
   SSL 校验失败自动降级重试一次；投屏请求走自带客户端（保签名头 + cookie）
-- 源1（默认）：JCE 25312 / bkliveinfo 双通道互备，bk 取不到回落 JCE，
-  JCE 撞到死链 CDN(liverecord.video.cloud.cctv.com) 自动切 bk
+- 源1（默认）：直播只走 liveinfo（EVENT 直播流）；JCE 25312 回的是固定區間
+  VOD 切片，只用於 localProxy 顯式 ts/start/end 回看，絕不當直播源
 - 源2（投屏）：模拟电视接收端做设备注册 + 云设备注册 + 单设备并发池(v9.4)，
   换高码流；启动不建会话，进「央视高码」分类或点开投屏线路时才触发
 - 播放：localProxy 取代 ThreadingHTTPServer，不占端口；live_mode 可在
@@ -128,7 +128,7 @@ MAX_SEGS = 400
 PLAYLIST_WINDOW = 16
 HTTP_TIMEOUT = 12
 LINK_IDLE_TIMEOUT = 15.0
-BK_URL_TTL = 300
+BK_URL_TTL = 180  # php 版；用前驗證播單，鑑權過期作廢重取
 ZAP_DEBOUNCE = 10.0
 
 # ---- 源1 降级 ----
@@ -247,7 +247,25 @@ class R:
 VER_NAME, VER_CODE = '3.2.7.26212', '302070'
 APP_ID, QMF_APP_ID, QMF_PLATFORM, BIZ_ID = '1200013', 10012, 1, 0
 CHAN_ID = '10070'
-GUID = ''.join(random.choice('0123456789abcdef') for _ in range(32))
+def _persistent_guid():
+ # php: sys_get_temp_dir()/ysp_guid.txt 持久化，避免每次載入換設備
+ import tempfile
+ for d in (tempfile.gettempdir(),):
+  try:
+   f = os.path.join(d, 'ysp_guid.txt')
+   if os.path.isfile(f):
+    g = open(f).read().strip()
+    if len(g) == 32: return g
+   g = os.urandom(16).hex()
+   with open(f, 'w') as fh: fh.write(g)
+   return g
+  except Exception:
+   continue
+ return os.urandom(16).hex()
+
+
+GUID = _persistent_guid()
+_CLOCK_OFFSET = [0]  # liveinfo Date 估算時鐘偏差，cKey 含時間戳
 
 
 def _qua(w):
@@ -374,7 +392,7 @@ def jce_timeshift_url(pid, sid, start, end, stream='fhd'):
 # ================================================================ cKey + bkliveinfo
 
 _CK_PLATFORM = 4330403
-_CK_APPVER = 'V8.22.1035.3031'
+_CK_APPVER = 'V8.26.1035.3075'
 _CK_TEA = bytes.fromhex('59b2f7cf725ef43c34fdd7c123411ed3')
 _CK_GTEA = bytes.fromhex('110DBEC10C23E7D2E56A1CAD6914EF1B')
 _CK_XOR = bytes([0x84, 0x2e, 0xed, 0x08, 0xf0, 0x66, 0xe6, 0xea, 0x48, 0xb4, 0xca, 0xa9, 0x91, 0xed, 0x6f, 0xf3])
@@ -430,10 +448,10 @@ def _ck_guard(ts, guid):
 
 
 def _ckey(channel_id):
- ts = int(time.time())
- guid = os.urandom(16).hex()
+ ts = int(time.time()) + _CLOCK_OFFSET[0]
+ guid = GUID
  guard = _ck_guard(ts, guid)
- uid = os.urandom(4).hex().upper()
+ uid = '2622783A'
  body = (bytes.fromhex('0000004200000004000004d2') + struct.pack('>I', _CK_PLATFORM)
   + struct.pack('>I', 0) + struct.pack('>I', ts) + _lp('dcgh')
   + _lp('_zj1A5Gh6QYcxWjIUGos2w==') + _lp(_CK_APPVER) + _lp(str(channel_id))
@@ -448,42 +466,91 @@ def _ckey(channel_id):
  enc = bytes(a ^ _CK_XOR[i & 15] for i, a in enumerate(enc))
  b64 = base64.b64encode(enc).decode().replace('+', '_').replace('/', '-').rstrip('=')
  return {'cKey': '--01' + b64, 'guid': guid, 'ts': ts,
-  'flowId': '%s_%d' % (uuid.uuid4().hex.upper(), _CK_PLATFORM)}
+  'flowId': '%s_%d' % (str(uuid.uuid4()).upper(), _CK_PLATFORM)}
 
 
-_BK_H264 = base64.b64encode(b'H(30:1080,60:1080|30:1080,60:1080)').decode()
+def _is_4k(defn):
+ return defn == 'auto' or bool(re.search(r'(4k|8k|hdr)', defn or '', re.I))
+
+
+def _spvcode(defn):
+ # php spvcode：按 defn 動態生成能力宣告
+ is4k = _is_4k(defn)
+ height = 2160 if is4k else 1080
+ frames = [30, 60, 90, 120] if is4k else [30, 60]
+ t = ','.join('%d:%d' % (f, height) for f in frames)
+ return base64.b64encode(('H(%s|%s);2(%s|%s)' % (t, t, t, t)).encode()).decode()
+
+
 _BK_URL_CACHE = {}  # (sid,pid,defn) -> (urls, ts), TTL=BK_URL_TTL(v9.4 300s)
 
 
 def bk_playurls(channel_id, live_pid, defn='fhd'):
+ # 名稱保留 bk 以免動上層；實際按 yspios.php 走 liveinfo + iOS 參數。
+ # 失敗且伺服器 Date 偏差>90s 時校時重試一次。
+ last = None
+ for attempt in range(2):
+  try:
+   return _liveinfo_playurls(channel_id, live_pid, defn)
+  except Exception as e:
+   last = e
+   date = getattr(e, '_ysp_date', '')
+   if attempt == 0 and _CLOCK_OFFSET[0] == 0 and date:
+    try:
+     from email.utils import parsedate_to_datetime
+     diff = int(parsedate_to_datetime(date).timestamp()) - int(time.time())
+    except Exception:
+     diff = 0
+    if abs(diff) > 90:
+     _CLOCK_OFFSET[0] = diff
+     _log('liveinfo 時鐘偏差約 %ds，校正後重試' % diff)
+     continue
+   raise
+ raise last
+
+
+def _liveinfo_playurls(channel_id, live_pid, defn='fhd'):
  t = _ckey(channel_id)
+ is4k = _is_4k(defn)
  q = urllib.parse.urlencode({
   'atime': '120', 'livepid': live_pid, 'cnlid': channel_id,
-  'appVer': _CK_APPVER, 'app_version': '300090', 'caplv': '1', 'cmd': '2',
-  'defn': defn, 'device': 'iPhone', 'encryptVer': '4.2', 'getpreviewinfo': '0',
-  'hevclv': '0', 'lang': 'zh-Hans_CN', 'livequeue': '0', 'logintype': '1',
-  'nettype': '1', 'newnettype': '1', 'newplatform': str(_CK_PLATFORM),
-  'platform': str(_CK_PLATFORM), 'sdtfrom': 'v3021', 'spacode': '23',
-  'spaudio': '1', 'spdemuxer': '6', 'spdrm': '2', 'spdynamicrange': '1',
-  'spflv': '1', 'spflvaudio': '1', 'sphdrfps': '60', 'sphttps': '1',
-  'spvcode': _BK_H264, 'spvideo': '4', 'stream': '1', 'system': '1',
-  'sysver': 'ios18.2.1', 'uhd_flag': '0', 'cKey': t['cKey'], 'guid': t['guid'],
-  'fntick': str(t['ts']), 'flowid': t['flowId'], 'playbacktime': '0',
+  'appVer': _CK_APPVER, 'app_version': '3.5.9.23910', 'caplv': '1', 'cmd': '2',
+  'defn': defn, 'device': 'iPhone', 'adjust': '1', 'qqlog': '0', 'qq': '0',
+  'openid': '', 'encryptVer': '4.2', 'getpreviewinfo': '0',
+  'hevclv': '33' if is4k else '0', 'lang': 'zh-Hans_TW', 'livequeue': '0',
+  'logintype': '3', 'nettype': '1', 'newnettype': '1',
+  'newplatform': str(_CK_PLATFORM), 'platform': str(_CK_PLATFORM),
+  'sdtfrom': 'v3021', 'spacode': '23', 'spaudio': '1', 'spdemuxer': '14',
+  'spdrm': '2', 'spdynamicrange': '7' if is4k else '1', 'spflv': '1',
+  'spflvaudio': '1', 'sphdrfps': '60' if is4k else '30', 'sphttps': '0',
+  'spvcode': _spvcode(defn), 'spvideo': '4', 'stream': '3', 'system': '1',
+  'sysver': 'ios27.3.1', 'uhd_flag': '4' if is4k else '0',
+  'cKey': t['cKey'], 'guid': t['guid'], 'fntick': str(t['ts']),
+  'flowid': t['flowId'], 'playbacktime': '0',
  })
- st, body, _ = _http('GET', 'https://bkliveinfo.ysp.cctv.cn/?' + q,
-  {'User-Agent': 'qqlive', 'Accept': 'application/json'}, None, 6)
+ st, body, hdrs = _http('GET', 'https://liveinfo.ysp.cctv.cn/?' + q,
+  {'User-Agent': 'qqlive', 'Connection': 'Keep-Alive',
+   'Accept': 'application/json'}, None, 15)
+ server_date = ''
+ for k, v in (hdrs or {}).items():
+  if str(k).lower() == 'date': server_date = v
+ def fail(err):
+  try: err._ysp_date = server_date
+  except Exception: pass
+  return err
  if st < 200 or st >= 300:
-  raise RuntimeError('bk HTTP %d' % st)
- p = json.loads(body.decode('utf-8', 'replace'))
+  raise fail(RuntimeError('liveinfo HTTP %d' % st))
+ try:
+  p = json.loads(body.decode('utf-8', 'replace'))
+ except Exception:
+  raise fail(RuntimeError('liveinfo JSON 解析失敗'))
  if int(p.get('iretcode', -1)) != 0:
   reason = str(p.get('errinfo', '') or '')
-  # v11.2：版权封锁是"真不可用"（换源也没用），限流是"临时不可用"（必须退避重试），
-  # 两者都从通用 RuntimeError 里拆出来，交由上层决定冷却/换源/重取
   if _is_rate_limit(reason):
-   raise RateLimitedError('bk 限流: %s' % reason)
+   raise fail(RateLimitedError('liveinfo 限流: %s' % reason))
   if _is_rights_restricted(reason):
-   raise RuntimeError('bk 版权受限: %s' % reason)
-  raise RuntimeError('iretcode=%s %s' % (p.get('iretcode'), reason))
+   raise fail(RuntimeError('liveinfo 版权受限: %s' % reason))
+  raise fail(RuntimeError('iretcode=%s %s' % (p.get('iretcode'), reason)))
  urls = []
  if p.get('playurl'): urls.append(p['playurl'])
  bu = p.get('backurl_list') or p.get('backurlList') or p.get('backurl')
@@ -492,8 +559,7 @@ def bk_playurls(channel_id, live_pid, defn='fhd'):
  elif isinstance(bu, str):
   urls += [x for x in re.split(r'[;,]', bu) if x.strip()]
  urls = [u for u in dict.fromkeys(urls) if u and '.cctv.' in u]
- if not urls: raise RuntimeError('no playurl')
- urls.sort(key=lambda u: (0 if 'bklive-' in u else 1, u))
+ if not urls: raise fail(RuntimeError('no playurl'))
  return urls
 
 
@@ -2804,18 +2870,18 @@ CHANNELS = [
  ('cctv15', 'CCTV-15 音乐', '2027249001', '600001815', 'fhd', 'Live1718276319614267'),
  ('cctv16', 'CCTV-16 奥林匹克', '2027249101', '600098637', 'fhd', 'Live1718276256572265'),
  ('cctv17', 'CCTV-17 农业农村', '2027249401', '600001810', 'fhd', 'Live1718276138318263'),
- ('cctv4k', 'CCTV-4K 超高清', '2029810301', '600002264', 'fhd', 'Live1767871224782105'),
- ('cctv8k', 'CCTV-8K 超高清', '2026774101', '600156816', 'fhd', 'Live1688400593818102'),
- ('cctv164k', 'CCTV-16 4K', '2027249301', '600099502', 'fhd', 'Live1704966749996185'),
+ ('cctv4k', 'CCTV-4K 超高清', '2029810301', '600002264', 'auto', 'Live1767871224782105'),
+ ('cctv8k', 'CCTV-8K 超高清', '2026774101', '600156816', 'auto', 'Live1688400593818102'),
+ ('cctv164k', 'CCTV-16 4K', '2027249301', '600099502', 'auto', 'Live1704966749996185'),
  ('cgtn', 'CGTN 英语', '2024181701', '600014550', 'fhd', 'Live1719392219423280'),
  ('cgtnfr', 'CGTN 法语', '2024181801', '600084704', 'fhd', 'Live1719392670442283'),
  ('cgtnru', 'CGTN 俄语', '2024181901', '600084758', 'fhd', 'Live1719392779653284'),
  ('cgtnar', 'CGTN 阿拉伯语', '2024182001', '600084782', 'fhd', 'Live1719392885692285'),
  ('cgtnes', 'CGTN 西班牙语', '2024182101', '600084744', 'fhd', 'Live1719392560433282'),
  ('cgtndoc', 'CGTN 纪录', '2024182301', '600084781', 'fhd', 'Live1719392360336281'),
- ('cctvfyjc', 'CCTV 风云剧场', '2025637102', '600099658', 'shd', None),
- ('cctvdyjc', 'CCTV 第一剧场', '2026874202', '600099655', 'shd', None),
- ('cctvhjjc', 'CCTV 怀旧剧场', '2026874302', '600099620', 'shd', None),
+ ('cctvfyjc', 'CCTV 风云剧场', '2025637103', '600099658', 'shd', None),
+ ('cctvdyjc', 'CCTV 第一剧场', '2026874203', '600099655', 'shd', None),
+ ('cctvhjjc', 'CCTV 怀旧剧场', '2026874303', '600099620', 'shd', None),
  ('bjws', '北京卫视', '2024052703', '600002309', 'fhd', None),
  ('jsws', '江苏卫视', '2024171103', '600002521', 'fhd', None),
  ('dfws', '东方卫视', '2024054503', '600002483', 'fhd', None),
@@ -2846,7 +2912,7 @@ CHANNELS = [
  ('shanxiws', '山西卫视', '2025560803', '600190407', 'fhd', None),
  ('qhws', '青海卫视', '2025559103', '600190406', 'fhd', None),
  ('xizangws', '西藏卫视', '2025558003', '600190403', 'fhd', None),
- ('xjws', '新疆卫视', '2050898603', '600152138', 'fhd', None),
+ ('xjws', '新疆卫视', '2019927403', '600152138', 'fhd', None),
  ('cetv1', 'CETV-1', '2022823801', '600171827', 'fhd', None),
  ('guoxue', '国学频道', '2029360403', '600213139', 'fhd', None),
  ('gsws', '甘肃卫视', '2025561703', '600190408', 'fhd', None),
@@ -2865,7 +2931,7 @@ ALIAS_MAP = {
  'cctv5plus': 'cctv5p', 'cctvdiyijuchang': 'cctvdyjc',
  'cctvfengyunjuchang': 'cctvfyjc', 'cctvhuaijiujuchang': 'cctvhjjc',
  'cgtnalaboyu': 'cgtnar', 'cgtneyu': 'cgtnru', 'cgtnfayu': 'cgtnfr',
- 'cgtnwaiyujilu': 'cgtndoc', 'cgtnxibanyayu': 'cgtnnes',
+ 'cgtnwaiyujilu': 'cgtndoc', 'cgtnxibanyayu': 'cgtnes',
  'chongqingws': 'cqws', 'dongfangws': 'dfws', 'fujiandongnanws': 'dnws',
  'guangdongws': 'gdws', 'guangxiws': 'gxws', 'guizhouws': 'gzws',
  'hebeiws': 'hebws', 'heilongjiangws': 'hljws', 'hubeiws': 'hbws',
@@ -3044,7 +3110,7 @@ CHANNEL_STATE = {}
 for c in CHANNELS:
  slug, name, sid, pid, defn, live_id = c[0], c[1], c[2], c[3], c[4], c[5]
  if sid and pid:
-  native_mode = 'bk' if slug in FORCE_BK else 'jce'
+  native_mode = 'bk'  # 直播只走 liveinfo，JCE 僅回看
   CHANNEL_STATE[slug] = _ChannelState(slug, name, sid, pid, defn, native_mode)
  if live_id:
   CHANNEL_STATE[slug + CAST_SLUG_SUFFIX] = _ChannelState(
@@ -3125,7 +3191,7 @@ def _jce_refresh(ch):
 
 
 def _bk_refresh(ch):
- ch.headers = {'User-Agent': UA, 'Referer': 'https://live.cctv.cn/'}
+ ch.headers = {'User-Agent': 'qqlive', 'Referer': 'https://live.cctv.cn/'}
  last_err = ''
  bk_key = (ch.sid, ch.pid, ch.defn)
  now0 = time.time()
@@ -3165,25 +3231,34 @@ def _bk_refresh(ch):
   for u in urls:
    if time.time() >= deadline: break
    try:
-    hb = {'User-Agent': UA, 'Referer': 'https://live.cctv.cn/',
+    hb = {'User-Agent': 'qqlive', 'Referer': 'https://live.cctv.cn/',
      'Accept': 'application/vnd.apple.mpegurl,application/json,*/*'}
     st, body, _ = _http('GET', u, hb, None, 5)
     if st < 200 or st >= 300:
      raise RuntimeError('bk playlist HTTP %d' % st)
     text = body.decode('utf-8', 'replace'); final = u
+    if not text.lstrip().startswith('#EXTM3U'):
+     raise RuntimeError('bk playlist not m3u8')
+    # 主列表挑最高 BANDWIDTH/RESOLUTION 子流（原先挑第一條常是低清）
+    variants = []
     lines = text.splitlines()
     for i, ln in enumerate(lines):
      if ln.strip().startswith('#EXT-X-STREAM-INF'):
+      bw = re.search(r'BANDWIDTH=(\d+)', ln)
+      res = re.search(r'RESOLUTION=(\d+)x(\d+)', ln)
+      score = (int(res.group(2)) if res else 0, int(bw.group(1)) if bw else 0)
       for j in range(i + 1, len(lines)):
-       s = lines[j].strip()
-       if s and not s.startswith('#'):
-        sub = urllib.parse.urljoin(final, s)
-        st2, body2, _ = _http('GET', sub, {'User-Agent': UA}, None, 5)
-        if st2 < 200 or st2 >= 300:
-         raise RuntimeError('bk variant HTTP %d' % st2)
-        text = body2.decode('utf-8', 'replace'); final = sub
-        break
-      break
+       t = lines[j].strip()
+       if t and not t.startswith('#'):
+        variants.append((score, urllib.parse.urljoin(final, t))); break
+    if variants:
+     sub = max(variants)[1]
+     st2, body2, _ = _http('GET', sub, hb, None, 5)
+     if st2 < 200 or st2 >= 300:
+      raise RuntimeError('bk variant HTTP %d' % st2)
+     text = body2.decode('utf-8', 'replace'); final = sub
+     if not text.lstrip().startswith('#EXTM3U'):
+      raise RuntimeError('bk variant not m3u8')
     segs = _parse_m3u8(text, final)
     if segs:
      _append_segments(ch, segs)
@@ -3246,7 +3321,7 @@ def _native_dead(ch):
   with ch.lock:
    ch.native_dead = False
    ch.native_dead_reason = ''
-   ch.mode = 'bk' if ch.slug in FORCE_BK else 'jce'
+   ch.mode = 'bk'
   _log('%s 源1 冷却到期，复检原生通道' % ch.slug)
   return False
  return True
@@ -3265,43 +3340,12 @@ def _seg_403_is_global(ch):
 def _refresh_native(ch):
  if ch.mode == 'cast':
   return _cast_refresh(ch)
- # 已判定源1 不可播：直接走投屏，不再烧一次 12s 的空窗
  if _native_dead(ch):
   return _cast_refresh(ch)
- if ch.mode == 'bk':
-  try: return _bk_refresh(ch)
-  except Exception as e:
-   if ch.slug in FORCE_BK: raise
-   if _is_rate_limit(str(e)) or _is_rights_restricted(str(e)): raise
-   if isinstance(e, JceUnavailable):
-    raise
-   ch.mode = 'jce'
-   return _jce_refresh(ch)
- try:
-  return _jce_refresh(ch)
- except DeadHostError:
-  ch.mode = 'bk'
-  return _bk_refresh(ch)
- except RateLimitedError:
-  # jce 限流立刻让位给 bk 备用通道——bk 与 jce 是不同后端，
-  # 一边限流另一边常常还有额度，这样播放器不会撞到空窗
-  ch.mode = 'bk'
-  _log('%s jce rate-limited, switch bk' % ch.slug)
-  return _bk_refresh(ch)
- except JceUnavailable as e:
-  # jce 空地址：换 bk 试一次。bk 若也不可播，本拍就已经把两条原生路都试完了，
-  # 给异常打上 both_failed 标记，_refresh_once 直接判死、不用再等第二拍
-  # （冷启动首帧从 10s 级降到单拍，播放器不再空等 self.wait）。
-  ch.mode = 'bk'
-  _log('%s jce 空地址, switch bk (%s)' % (ch.slug, e))
-  try:
-   return _bk_refresh(ch)
-  except Exception as err:
-   try:
-    err._ysp_both_failed = True
-   except Exception:
-    pass
-   raise
+ # 直播只走 liveinfo（bk_refresh）；JCE 回的是 VOD 切片，絕不作直播備援。
+ # liveinfo 失敗交由 _refresh_once 計數/降級投屏，不再切 JCE 播回看。
+ ch.mode = 'bk'
+ return _bk_refresh(ch)
 
 
 def _cast_fetch(url, headers):
@@ -3751,11 +3795,8 @@ def _live_entries(include_cast=True):
 
 
 def _upstream_url(ch):
- """拿到官方可直接播放的 m3u8 地址（不改切片、不经过代理）。
-
-    bk 优先取回源列表第一条，取不到再试 JCE；两个都失败返回空，由调用方退回代理滚动缓冲。
-    投屏源只有不需要签名头的节点才能 302，否则播放器直连会丢头，退回代理。
-    """
+ """官方直連 m3u8（redirect 模式）：只走 liveinfo，驗證播單後才回；
+ 快取鑑權過期作廢重取一次（php 邏輯）。投屏需簽名頭時退回代理。"""
  if ch.mode == 'cast':
   try:
    entry = CAST.resolve(_base_slug(ch.slug))
@@ -3769,18 +3810,27 @@ def _upstream_url(ch):
   return entry.final_url
  if not (ch.sid and ch.pid):
   return ''
- now = int(time.time())
- for mode in (('bk', 'jce') if ch.mode == 'bk' else ('jce', 'bk')):
-  try:
-   if mode == 'bk':
+ bk_key = (ch.sid, ch.pid, ch.defn)
+ for round_no in range(2):
+  hit = _BK_URL_CACHE.get(bk_key)
+  if round_no == 0 and hit and time.time() - hit[1] < BK_URL_TTL and hit[0]:
+   urls = list(hit[0])
+  else:
+   try:
     urls = bk_playurls(ch.sid, ch.pid, ch.defn)
-    for u in urls:
-     if u:
-      return u
-   else:
-    return jce_timeshift_url(ch.pid, ch.sid, now - WINDOW, now, ch.defn)
-  except Exception as error:
-   _log('%s upstream %s failed: %s' % (ch.slug, mode, error))
+    _BK_URL_CACHE[bk_key] = (list(urls), time.time())
+   except Exception as error:
+    _log('%s upstream liveinfo failed: %s' % (ch.slug, error))
+    return ''
+  for u in urls:
+   try:
+    st, body, _ = _http('GET', u, {'User-Agent': 'qqlive',
+     'Referer': 'https://live.cctv.cn/'}, None, 12)
+    if 200 <= st < 300 and body.decode('utf-8', 'replace').lstrip().startswith('#EXTM3U'):
+     return u
+   except Exception:
+    pass
+  _BK_URL_CACHE.pop(bk_key, None)  # 鑑權過期，作廢重取
  return ''
 
 
@@ -4084,6 +4134,32 @@ class Spider(SpiderBase):
    ch = CHANNEL_STATE.get(slug)
    if ch is None:
     return [404, "text/plain; charset=utf-8", "央视频: 未知频道 " + slug]
+   if query.get("ts") or query.get("start") or query.get("end"):
+    # 顯式回看才走 JCE（php ?ts=<分鐘> / ?start=&end=，end=now 可）
+    if ch.mode == 'cast' or not (ch.sid and ch.pid):
+     return [404, "text/plain; charset=utf-8", "央视频: 该线路不支持回看"]
+    try:
+     if query.get("ts"):
+      end = int(time.time()); start = end - max(1, int(query["ts"])) * 60
+     else:
+      end = int(time.time()) if query.get("end") in ("", "now") else int(query["end"])
+      start = int(query["start"]) if query.get("start") else end - 600
+     if start > end: start = end
+     stream = 'fhd' if ch.defn == 'auto' else ch.defn
+     url = jce_timeshift_url(ch.pid, ch.sid, start, end, stream)
+     st, body, _ = _http('GET', url, {'User-Agent': 'qqlive',
+      'Referer': 'https://live.cctv.cn/'}, None, 12)
+     text = body.decode('utf-8', 'replace')
+     if st < 200 or st >= 300 or not text.lstrip().startswith('#EXTM3U'):
+      raise RuntimeError('timeshift playlist HTTP %d' % st)
+     fixed = '\n'.join(
+      ln if (not ln.strip() or ln.strip().startswith('#'))
+      else urllib.parse.urljoin(url, ln.strip())
+      for ln in text.splitlines()) + '\n'
+     return [200, "application/vnd.apple.mpegurl", fixed,
+      {"Cache-Control": "no-cache, no-store"}]
+    except Exception as error:
+     return [503, "text/plain; charset=utf-8", "央视频: 回看失败 %s" % error]
    if query.get("seq"):
     return self._chunk(ch, query["seq"])
    want_redirect = self.live_mode == "redirect"
