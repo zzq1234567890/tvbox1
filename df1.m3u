@@ -1146,6 +1146,20 @@ https://abc-iview-mediapackagestreams-2.akamaized.net/out/v1/f160f706ecde4707ac4
 #EXTINF:-1 tvg-id="ABC Big Kids" tvg-name="ABC Big Kids" group-title="telus測試",MBC max
 https://shd-gcp-live.akamaized.net/live/bitmovin-mbc-max/b628d2bbaee0431a17859963edf2975f/index.mpd
 
+
+#EXTINF:-1 tvg-name="MBC Action" group-title="telus測試",MBC Action (1080p)
+#KODIPROP:inputstream.adaptive.manifest_type=mpd
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=73d6c44e70d24e09a1c4735bb6e2f696:22f2237a1722bf4d4623346a3ea08b7c
+https://shd-gcp-live.akamaized.net/live/bitmovin-mbc-action/8ea6ca1108d03e03da5e61372354f5c8/index.mpd
+
+#EXTINF:-1 tvg-name="MBC 2" group-title="telus測試",MBC 2 (1080p)
+#KODIPROP:inputstream.adaptive.manifest_type=mpd
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=b1a8592dff8a4965983fd7f8ee7006dc:0954d76121a0c33c6e3f52175aca6c05
+https://shd-gcp-live.akamaized.net/live/bitmovin-mbc-2/51db9d7fa48a27d051f1eecb68069151/index.mpd
+
+
 #EXTINF:-1 tvg-id="TVB Vietnam(越南台)" tvg-name="TVB Vietnam(越南台)" tvg-logo="" group-title="mytvsuper",TVB Vietnam(越南台)
 https://amg01868-amg01868c3-tvbanywhere-us-4491.playouts.now.amagi.tv/playlist/amg01868-tvbusa-tvbvietnam-tvbanywhereus/playlist.m3u8
 #EXTINF:-1 tvg-id="TVB翡翠娛樂台(TVBe)" tvg-name="TVB翡翠娛樂台(TVBe)" tvg-logo="" group-title="mytvsuper",TVB翡翠娛樂台(TVBe)
