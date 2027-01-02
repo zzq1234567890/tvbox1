@@ -11,7 +11,7 @@ https://lott2-stb-opus.cdn.avp.telus.net/232006004210/vxfmt=dp/manifest.mpd?devi
 https://lott3-stb-opus.cdn.avp.telus.net/232006004231/vxfmt=dp/manifest.mpd?device_profile=dashvmx
 
 
-#EXTINF:-1 tvg-id="sky sport epl" tvg-name="s" group-title="中文新聞",fox sport
+#EXTINF:-1 tvg-id="fox sport2" tvg-name="fox sport2" group-title="中文新聞",fox sport2
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=09453ce820d65fbc675de3185f9e454c:98cff9600995fa381c76fdacf3c7edae
