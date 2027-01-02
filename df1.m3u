@@ -20,7 +20,7 @@ https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/awxnrqkbo5/out/v1
 
 
 
-#EXTINF:-1 tvg-id="fox sport2" tvg-name="fox sport2" group-title="中文新聞",BBL
+#EXTINF:-1 tvg-id="fox sport501" tvg-name="fox sport501" group-title="中文新聞",fox sport501
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=3fde22d2acee6652aa6db76827cb9754:820fe0ab0e825c9478fc783caee46f3e
