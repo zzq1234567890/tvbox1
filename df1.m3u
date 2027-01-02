@@ -1,5 +1,15 @@
 #EXTM3U url-tvg="https://github.com/zzq1234567890/epg/raw/refs/heads/main/twepg.xml.gz"
 
+#EXTINF:-1 tvg-id="Love.Nature.ca2" tvg-name="LOVE NATURE 4K" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/canada/love-nature-4k-ca.png" group-title="中文新聞",CA| LOVE NATURE 4K
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=11111111111111118111000000000000:434cedb85566b023a7802007092552c8
+https://lott2-stb-opus.cdn.avp.telus.net/232006004210/vxfmt=dp/manifest.mpd?device_profile=dashvmx
+
+#EXTINF:-1 tvg-id="Stingray.Festival.4K.ch" tvg-name="CA| Stingray Festival 4K" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/spain/stingray-festival-4k-es.png" group-title="中文新聞",CA| Stingray Festival 4K
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=11111111111111118111000000000000:a7adcdd227b092c16636adcab908d77f
+https://lott3-stb-opus.cdn.avp.telus.net/232006004231/vxfmt=dp/manifest.mpd?device_profile=dashvmx
+
 #EXTINF:-1 tvg-id="sky sport epl" tvg-name="sky sport epl" group-title="中文新聞",sky sport epl
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
 #KODIPROP:inputstream.adaptive.license_type=clearkey
